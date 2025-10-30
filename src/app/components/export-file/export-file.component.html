@@ -14,16 +14,65 @@
     id="pdf-content"
     style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
   >
-    <h1 style="text-align: center">Comprehensive Dummy Report</h1>
+    <h1
+      *ngIf="!headerTextCheck"
+      style="text-align: center; background-color: #96f37a; color: #000000"
+    >
+      {{ headerText }}
+    </h1>
 
-    <h2>Introduction</h2>
+    <h2 style="background-color: rgba(0, 0, 0); color: rgb(202, 0, 0)">
+      Introduction
+    </h2>
     <p>
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque
       fermentum, nunc nec varius dictum, purus nunc dapibus elit, at venenatis
       nunc lorem ac eros. Sed euismod, justo nec commodo ultricies, sapien velit
-      suscipit nunc, vel tempor risus eros non ligula. Curabitur sit amet eros a
-      mauris porttitor gravida.
+      suscipit nunc, vel tempor risus eros non ligulsa. Curabitur sit amet eros
+      a mauris porttitor gravida.
     </p>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0">
+      <thead>
+        <tr style="background-color: rgb(8, 0, 119); color: white">
+          <th style="border: 1px solid #ddd; padding: 8px; text-align: left">
+            Item
+          </th>
+          <th style="border: 1px solid #ddd; padding: 8px; text-align: left">
+            Description
+          </th>
+          <th style="border: 1px solid #ddd; padding: 8px; text-align: right">
+            Value
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px">Sample A</td>
+          <td style="border: 1px solid #ddd; padding: 8px">First data point</td>
+          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
+            100
+          </td>
+        </tr>
+        <tr style="background-color: #f2f2f2">
+          <td style="border: 1px solid #ddd; padding: 8px">Sample B</td>
+          <td style="border: 1px solid #ddd; padding: 8px">
+            Second data point
+          </td>
+          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
+            250
+          </td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px">Sample C</td>
+          <td style="border: 1px solid #ddd; padding: 8px">Third data point</td>
+          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
+            175
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
     <div style="margin-bottom: 20px; overflow: auto">
       <img
         src="assets/test-img.jpg"
@@ -51,7 +100,7 @@
     </p>
     <img src="assets/body-img.png" alt="Logo" />
 
-    <h3>Subsection 1.1</h3>
+    <h3 style="background-color: #f37ab2">Subsection 1.1</h3>
     <p>
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
       potenti. Donec pulvinar lorem nec velit efficitur, at lacinia nisi

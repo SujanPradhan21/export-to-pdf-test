@@ -1,14 +1,19 @@
-// src/app/services/save-pdf.service.ts
+// ===== HTML TAG USAGE =====
+// h1, h2, h3, p, ul, ol, img
+// *can be customized to add more tags in future
+// ==========================
+
 import { Injectable } from '@angular/core';
 import jsPDF from 'jspdf';
+import jsPDFAutoTable from 'jspdf-autotable';
 
 export interface PdfOptions {
   filename?: string;
-  logoUrl?: string;
-  logoBase64?: string;
+  headerLogoUrl?: string;
+  headerLogoBase64?: string;
   headerText?: string;
-  footerLogoUrl?: string; // NEW: Footer logo
-  footerLogoBase64?: string; // NEW: Footer logo base64
+  footerLogoUrl?: string;
+  footerLogoBase64?: string;
   showHeaderOn?:
     | 'all'
     | 'first'
@@ -29,14 +34,32 @@ export interface PdfOptions {
   providedIn: 'root',
 })
 export class SavePdfService {
+  private extractElementColors(element: HTMLElement): {
+    backgroundColor: string;
+    textColor: string;
+    hasBackground: boolean;
+  } {
+    const computedStyle = window.getComputedStyle(element);
+    const bgColor = computedStyle.backgroundColor;
+    const textColor = computedStyle.color;
+    const hasBackground =
+      bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent';
+
+    return {
+      backgroundColor: bgColor,
+      textColor: textColor,
+      hasBackground: hasBackground as boolean,
+    };
+  }
+
   async generatePDF(
     contentElement: HTMLElement,
     options: PdfOptions = {}
   ): Promise<void> {
     const {
       filename = 'report.pdf',
-      logoUrl,
-      logoBase64,
+      headerLogoUrl,
+      headerLogoBase64,
       headerText = 'Company Name - Report',
       footerLogoUrl,
       footerLogoBase64,
@@ -46,18 +69,24 @@ export class SavePdfService {
 
     // Load header logo if provided
     let headerLogoData: string | null = null;
-    if (logoBase64) {
-      headerLogoData = logoBase64;
-    } else if (logoUrl) {
-      headerLogoData = await this.loadImageAsBase64(logoUrl);
+    if (headerLogoBase64) {
+      headerLogoData = headerLogoBase64;
+    } else if (headerLogoUrl) {
+      headerLogoData = await this.loadImageAsBase64(headerLogoUrl);
     }
 
     // Load footer logo if provided
     let footerLogoData: string | null = null;
+    let footerLogoDimensions: { width: number; height: number } | null = null;
+
     if (footerLogoBase64) {
       footerLogoData = footerLogoBase64;
+      footerLogoDimensions = await this.getImageDimensions(footerLogoBase64);
     } else if (footerLogoUrl) {
       footerLogoData = await this.loadImageAsBase64(footerLogoUrl);
+      if (footerLogoData) {
+        footerLogoDimensions = await this.getImageDimensions(footerLogoData);
+      }
     }
 
     const pdf = new jsPDF('p', 'mm', 'a4');
@@ -80,6 +109,8 @@ export class SavePdfService {
       x: number;
       endY: number;
     } | null = null;
+
+    const headerFontFamily = 'times';
 
     const shouldShowHeader = (pageNum: number) => {
       if (showHeaderOn === 'all') return true;
@@ -107,7 +138,7 @@ export class SavePdfService {
       if (headerLogoData) {
         const logoWidth = 20;
         const logoHeight = 20;
-        const logoX = margin;
+        const logoX = pageWidth - margin - logoWidth;
         const logoY = 5;
 
         try {
@@ -134,20 +165,21 @@ export class SavePdfService {
           }
         }
 
-        pdf.setFontSize(12);
-        pdf.setFont('helvetica', 'bold');
-        pdf.text(headerText, logoX + logoWidth + 5, 13);
+        pdf.setFontSize(16);
+        pdf.setFont(headerFontFamily, 'bold');
+        pdf.text(headerText, margin, 13, {
+          baseline: 'top',
+        });
       } else {
         pdf.setFontSize(12);
-        pdf.setFont('helvetica', 'bold');
-        pdf.text(headerText, pageWidth / 2, 10, { align: 'center' });
+        pdf.setFont(headerFontFamily, 'bold');
+        pdf.text(headerText, margin, headerHeight - 5);
       }
 
-      pdf.setLineWidth(0.5);
+      pdf.setLineWidth(0.1);
       pdf.line(margin, headerHeight, pageWidth - margin, headerHeight);
     };
 
-    // Add footer with logo
     // Add footer with logo
     const addFooter = (pageNum: number) => {
       if (!shouldShowFooter(pageNum)) return;
@@ -158,15 +190,13 @@ export class SavePdfService {
 
       let footerLogoHeight = 0; // Track logo height if present
 
-      if (footerLogoData) {
-        const img = new Image();
-        img.src = footerLogoData;
-        // console.log(img.naturalWidth, '-----------width');
-        // console.log(img.naturalHeight, '-----------height');
+      if (footerLogoData && footerLogoDimensions) {
+        // const img = new Image();
+        // img.src = footerLogoData;
 
         // Convert pixel dimensions to mm
-        const imgWidthMm = img.naturalWidth * 0.264583;
-        const imgHeightMm = img.naturalHeight * 0.264583;
+        const imgWidthMm = footerLogoDimensions.width * 0.264583;
+        const imgHeightMm = footerLogoDimensions.height * 0.264583;
 
         // Calculate maximum available space in the footer
         const maxFooterWidth = pageWidth - margin * 2; // Available width
@@ -216,7 +246,7 @@ export class SavePdfService {
         : pageHeight - 10;
 
       pdf.setFontSize(10);
-      pdf.setFont('helvetica', 'normal');
+      pdf.setFont(headerFontFamily, 'normal');
       //   pdf.text(`Page ${pageNum}`, pageWidth / 2, footerTextY, {
       //     align: 'center',
       //   });
@@ -287,53 +317,103 @@ export class SavePdfService {
       } else if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as HTMLElement;
         const tagName = element.tagName.toLowerCase();
+        const h1FontSize = 20;
+        const h2FontSize = 16;
+        const h3FontSize = 14;
 
         switch (tagName) {
           case 'h1':
             checkNewPage(12);
-            pdf.setFontSize(20);
-            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(h1FontSize);
+            pdf.setFont(headerFontFamily, 'bold');
             const h1Text = element.textContent?.trim() || '';
             const h1Lines = pdf.splitTextToSize(h1Text, maxLineWidth);
+            const h1Colors = this.extractElementColors(element);
+
             h1Lines.forEach((line: string) => {
+              if (h1Colors.hasBackground) {
+                const textHeight = h1FontSize / 2;
+                pdf.setFillColor(h1Colors.backgroundColor);
+                pdf.rect(
+                  margin,
+                  currentY - 8,
+                  pageWidth - margin * 2,
+                  textHeight,
+                  'F'
+                );
+              }
+              pdf.setTextColor(h1Colors.textColor);
               pdf.text(line, margin, currentY);
               currentY += 10;
             });
             currentY += 5;
+            pdf.setTextColor(0, 0, 0); //reset to black
             break;
 
           case 'h2':
             checkNewPage(10);
             currentY += 3;
-            pdf.setFontSize(16);
-            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(h2FontSize);
+            pdf.setFont(headerFontFamily, 'bold');
             const h2Text = element.textContent?.trim() || '';
             const h2Lines = pdf.splitTextToSize(h2Text, maxLineWidth);
+            const h2Colors = this.extractElementColors(element);
+            console.log(h2Colors.textColor, '-----------h2Colors');
+
+            // Check if element has inline background color
             h2Lines.forEach((line: string) => {
+              if (h2Colors.hasBackground) {
+                // Add background rectangle (use the color from the style if needed)
+                const textHeight = h2FontSize / 2;
+                pdf.setFillColor(h2Colors.backgroundColor);
+                pdf.rect(
+                  margin,
+                  currentY - 6,
+                  pageWidth - margin * 2,
+                  textHeight,
+                  'F'
+                );
+              }
+              pdf.setTextColor(h2Colors.textColor);
               pdf.text(line, margin, currentY);
               currentY += 8;
             });
             currentY += 3;
+            pdf.setTextColor(0, 0, 0);
             break;
 
           case 'h3':
             checkNewPage(8);
             currentY += 2;
-            pdf.setFontSize(14);
-            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(h3FontSize);
+            pdf.setFont(headerFontFamily, 'bold');
             const h3Text = element.textContent?.trim() || '';
             const h3Lines = pdf.splitTextToSize(h3Text, maxLineWidth);
+            const h3Colors = this.extractElementColors(element);
             h3Lines.forEach((line: string) => {
+              if (h3Colors.hasBackground) {
+                const textHeight = h3FontSize / 2;
+                pdf.setFillColor(h3Colors.backgroundColor);
+                pdf.rect(
+                  margin,
+                  currentY - 5,
+                  pageWidth - margin * 2,
+                  textHeight,
+                  'F'
+                );
+              }
+              pdf.setTextColor(h3Colors.textColor);
               pdf.text(line, margin, currentY);
               currentY += 7;
             });
             currentY += 2;
+            pdf.setTextColor(0, 0, 0);
             break;
 
           case 'p':
             checkNewPage(7);
             pdf.setFontSize(11);
-            pdf.setFont('helvetica', 'normal');
+            pdf.setFont(headerFontFamily, 'normal');
             const pText = element.textContent?.trim() || '';
 
             // Calculate available text width based on floating image
@@ -379,7 +459,7 @@ export class SavePdfService {
           case 'ul':
           case 'ol':
             pdf.setFontSize(11);
-            pdf.setFont('helvetica', 'normal');
+            pdf.setFont(headerFontFamily, 'normal');
             const items = element.querySelectorAll('li');
             items.forEach((li, index) => {
               const bullet = tagName === 'ul' ? '•' : `${index + 1}.`;
@@ -436,11 +516,6 @@ export class SavePdfService {
                   imgWidth = maxImgWidth;
                   imgHeight = imgHeight * scale;
                 }
-
-                console.log(
-                  `Image: ${imgWidth}mm x ${imgHeight}mm, float: ${float}`
-                );
-
                 // Check if we need a new page
                 if (currentY + imgHeight > contentMaxY) {
                   pdf.addPage();
@@ -532,6 +607,18 @@ export class SavePdfService {
 
       img.onerror = () => reject(new Error('Failed to load image'));
       img.src = url;
+    });
+  }
+  private getImageDimensions(
+    base64Data: string
+  ): Promise<{ width: number; height: number }> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      };
+      img.onerror = () => reject(new Error('Failed to load image dimensions'));
+      img.src = base64Data;
     });
   }
 }
