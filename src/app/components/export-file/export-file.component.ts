@@ -22,8 +22,8 @@ export class ExportFileComponent implements OnInit {
           headerLogoUrl: 'assets/cover_logo.png',
           footerLogoUrl: 'assets/footer.png',
           headerText: 'Comprehensive Dummy Report',
-          showHeaderOn: 'first',
-          showFooterOn: 'all',
+          // showHeaderOn: 'first',
+          // showFooterOn: 'all',
         });
         console.log('PDF generated successfully');
       } catch (error) {

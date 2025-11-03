@@ -14,65 +14,18 @@
     id="pdf-content"
     style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
   >
-    <h1
-      *ngIf="!headerTextCheck"
-      style="text-align: center; background-color: #96f37a; color: #000000"
-    >
+    <h1 *ngIf="!headerTextCheck" style="text-align: center">
       {{ headerText }}
     </h1>
 
-    <h2 style="background-color: rgba(0, 0, 0); color: rgb(202, 0, 0)">
-      Introduction
-    </h2>
-    <p>
+    <h2 style="background-color: #080077; color: white">Introduction</h2>
+    <p style="text-align: end">
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque
       fermentum, nunc nec varius dictum, purus nunc dapibus elit, at venenatis
-      nunc lorem ac eros. Sed euismod, justo nec commodo ultricies, sapien velit
-      suscipit nunc, vel tempor risus eros non ligulsa. Curabitur sit amet eros
-      a mauris porttitor gravida.
+      nunc lorem ac eros.<strong>test teste stest</strong> Sed euismod, justo
+      nec commodo ultricies, sapien velit suscipit nunc, vel tempor risus eros
+      non ligulsa. Curabitur sit amet eros a mauris porttitor gravida.
     </p>
-
-    <table style="width: 100%; border-collapse: collapse; margin: 20px 0">
-      <thead>
-        <tr style="background-color: rgb(8, 0, 119); color: white">
-          <th style="border: 1px solid #ddd; padding: 8px; text-align: left">
-            Item
-          </th>
-          <th style="border: 1px solid #ddd; padding: 8px; text-align: left">
-            Description
-          </th>
-          <th style="border: 1px solid #ddd; padding: 8px; text-align: right">
-            Value
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td style="border: 1px solid #ddd; padding: 8px">Sample A</td>
-          <td style="border: 1px solid #ddd; padding: 8px">First data point</td>
-          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
-            100
-          </td>
-        </tr>
-        <tr style="background-color: #f2f2f2">
-          <td style="border: 1px solid #ddd; padding: 8px">Sample B</td>
-          <td style="border: 1px solid #ddd; padding: 8px">
-            Second data point
-          </td>
-          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
-            250
-          </td>
-        </tr>
-        <tr>
-          <td style="border: 1px solid #ddd; padding: 8px">Sample C</td>
-          <td style="border: 1px solid #ddd; padding: 8px">Third data point</td>
-          <td style="border: 1px solid #ddd; padding: 8px; text-align: right">
-            175
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
     <div style="margin-bottom: 20px; overflow: auto">
       <img
         src="assets/test-img.jpg"
@@ -90,8 +43,74 @@
         orci tempor.tets
       </p>
     </div>
-
-    <h2>Section 1: Overview</h2>
+    <table
+      style="width: 100%; border-collapse: collapse; margin: 20px 0"
+      id="my-table"
+    >
+      <thead>
+        <tr style="background-color: #080077; color: white">
+          <th style="border: 1px solid #ffffff; padding: 8px; text-align: left">
+            Item
+          </th>
+          <th style="border: 1px solid #ffffff; padding: 8px; text-align: left">
+            Description
+          </th>
+          <th
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            Value
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            Sample A
+          </td>
+          <td style="border: 1px solid #ffffff; padding: 8px">
+            First data point
+          </td>
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            100
+          </td>
+        </tr>
+        <tr style="background-color: #f2f2f2">
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            Sample B
+          </td>
+          <td style="border: 1px solid #ffffff; padding: 8px">
+            Second data point
+          </td>
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            250
+          </td>
+        </tr>
+        <tr>
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            Sample C
+          </td>
+          <td style="border: 1px solid #ffffff; padding: 8px">
+            Third data point
+          </td>
+          <td
+            style="border: 1px solid #ffffff; padding: 8px; text-align: right"
+          >
+            175
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <h2 style="background-color: #080077; color: white">Section 1: Overview</h2>
     <p>
       Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere
       cubilia curae; Sed in nunc sit amet libero mollis consequat. Morbi non
@@ -100,7 +119,7 @@
     </p>
     <img src="assets/body-img.png" alt="Logo" />
 
-    <h3 style="background-color: #f37ab2">Subsection 1.1</h3>
+    <h3>Subsection 1.1</h3>
     <p>
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
       potenti. Donec pulvinar lorem nec velit efficitur, at lacinia nisi
@@ -132,7 +151,7 @@
       </li>
     </ul>
 
-    <h2>Section 2: Details</h2>
+    <h2 style="background-color: #080077; color: white">Section 2: Details</h2>
     <p>
       Curabitur sit amet eros a mauris porttitor gravida. Nullam finibus, massa
       at tincidunt feugiat, lorem sapien gravida augue, sed tincidunt libero
@@ -168,7 +187,9 @@
       suscipit tincidunt ut in odio.
     </p>
 
-    <h2>Section 3: Extended Analysis</h2>
+    <h2 style="background-color: #080077; color: white">
+      Section 3: Extended Analysis
+    </h2>
     <p>
       Integer euismod enim vel lorem cursus, nec facilisis massa viverra. Nam ac
       neque in arcu luctus volutpat. Curabitur pulvinar, mi non malesuada
@@ -203,7 +224,9 @@
       fermentum.
     </p>
 
-    <h2>Section 4: Further Insights</h2>
+    <h2 style="background-color: #080077; color: white">
+      Section 4: Further Insights
+    </h2>
     <p>
       Curabitur pretium, augue nec facilisis ullamcorper, urna sapien vulputate
       nisl, et iaculis orci nisi ac sapien. Donec pulvinar volutpat lorem, vel
@@ -238,7 +261,9 @@
       eleifend.
     </p>
 
-    <h2>Appendix A: Additional Notes</h2>
+    <h2 style="background-color: #080077; color: white">
+      Appendix A: Additional Notes
+    </h2>
     <p>
       In hac habitasse platea dictumst. Vestibulum a lorem at arcu luctus
       condimentum ac vel risus. Praesent laoreet felis sit amet erat tincidunt,
