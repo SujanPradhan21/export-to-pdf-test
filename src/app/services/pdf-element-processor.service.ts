@@ -32,6 +32,27 @@ export class PdfElementProcessorService {
       extraSpacing: 2,
       bgOffset: -5,
     },
+    h4: {
+      fontSize: 12,
+      spacing: 6,
+      lineHeight: 5,
+      extraSpacing: 1,
+      bgOffset: -4,
+    },
+    h5: {
+      fontSize: 10,
+      spacing: 4,
+      lineHeight: 3,
+      extraSpacing: 0,
+      bgOffset: -3,
+    },
+    h6: {
+      fontSize: 8,
+      spacing: 2,
+      lineHeight: 2,
+      extraSpacing: 0,
+      bgOffset: -2,
+    },
   };
 
   constructor(
@@ -120,30 +141,142 @@ export class PdfElementProcessorService {
     pdf: jsPDF,
     state: PdfPageState,
     config: PdfConfig,
-    checkNewPage: (requiredHeight: number) => boolean
+    checkNewPage: (requiredHeight: number) => boolean,
+    indentLevel: number = 0
   ): void {
     pdf.setFontSize(11);
     pdf.setFont(config.fontFamily, 'normal');
-    const items = element.querySelectorAll('li');
+
+    // Only select direct child <li> elements, not nested ones
+    const items = Array.from(element.children).filter(
+      (child) => child.tagName.toLowerCase() === 'li'
+    ) as HTMLElement[];
 
     items.forEach((li, index) => {
       const bullet = tagName === 'ul' ? '•' : `${index + 1}.`;
-      const liText = li.textContent?.trim() || '';
-      const liLines = pdf.splitTextToSize(liText, config.maxLineWidth - 10);
 
-      liLines.forEach((line: string, lineIndex: number) => {
-        checkNewPage(7);
-        if (lineIndex === 0) {
-          pdf.text(bullet, config.margin + 2, state.currentY);
-          pdf.text(line, config.margin + 10, state.currentY);
-        } else {
-          pdf.text(line, config.margin + 10, state.currentY);
-        }
-        state.currentY += 6;
-      });
+      // Calculate indentation based on nesting level
+      const indentOffset = indentLevel * 10;
+      const bulletX = config.margin + 2 + indentOffset;
+      const textStartX = config.margin + 10 + indentOffset;
+      const textWidth = config.maxLineWidth - 10 - indentOffset;
+
+      checkNewPage(7);
+
+      // Render bullet point
+      pdf.text(bullet, bulletX, state.currentY);
+
+      // Check if this list item contains a nested list
+      const nestedList = li.querySelector(':scope > ul, :scope > ol');
+
+      if (nestedList) {
+        // If there's a nested list, process content before and after it separately
+        const processListItemContent = (liElement: HTMLElement) => {
+          const tempState: PdfPageState = {
+            ...state,
+            currentY: state.currentY,
+          };
+
+          const tempConfig: PdfConfig = {
+            ...config,
+            margin: textStartX,
+            maxLineWidth: textWidth,
+          };
+
+          // Process child nodes of the list item
+          for (const child of Array.from(liElement.childNodes)) {
+            if (child.nodeType === Node.TEXT_NODE) {
+              const text = child.textContent?.trim();
+              if (text) {
+                // Collect text segments for this text node
+                const segments = this.textRenderer.collectTextSegments(child);
+                this.textRenderer.renderFormattedText(
+                  pdf,
+                  segments,
+                  tempState,
+                  tempConfig,
+                  checkNewPage
+                );
+              }
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              const childElement = child as HTMLElement;
+              const childTag = childElement.tagName.toLowerCase();
+
+              // Check if this is a nested list
+              if (childTag === 'ul' || childTag === 'ol') {
+                // Process nested list with increased indentation
+                this.processList(
+                  childElement,
+                  childTag,
+                  pdf,
+                  tempState,
+                  config,
+                  checkNewPage,
+                  indentLevel + 1
+                );
+              } else {
+                // Process other elements (like <strong>, <b>, etc.)
+                const segments =
+                  this.textRenderer.collectTextSegments(childElement);
+                this.textRenderer.renderFormattedText(
+                  pdf,
+                  segments,
+                  tempState,
+                  tempConfig,
+                  checkNewPage
+                );
+              }
+            }
+          }
+
+          // Update main state
+          state.currentY = tempState.currentY;
+        };
+
+        processListItemContent(li);
+      } else {
+        // No nested list - collect all text segments from the entire list item at once
+        const segments = this.textRenderer.collectTextSegments(li);
+
+        const tempState: PdfPageState = {
+          ...state,
+          currentY: state.currentY,
+        };
+
+        const tempConfig: PdfConfig = {
+          ...config,
+          margin: textStartX,
+          maxLineWidth: textWidth,
+        };
+
+        // Render all segments together (this prevents line breaks between segments)
+        this.textRenderer.renderFormattedText(
+          pdf,
+          segments,
+          tempState,
+          tempConfig,
+          checkNewPage
+        );
+
+        // Update main state
+        state.currentY = tempState.currentY;
+      }
     });
 
     state.currentY += 3;
+  }
+
+  /**
+   * Convert HTML content to text, replacing <br> tags with newlines
+   */
+  private convertHtmlToTextWithLineBreaks(element: HTMLElement): string {
+    const clone = element.cloneNode(true) as HTMLElement;
+    const brTags = clone.querySelectorAll('br');
+    brTags.forEach((br) => {
+      const textNode = document.createTextNode('\n');
+      br.parentNode?.replaceChild(textNode, br);
+    });
+    return clone.textContent || '';
   }
 
   /**
@@ -179,7 +312,7 @@ export class PdfElementProcessorService {
             hAlign = 'justify';
           }
           rowData.push({
-            content: cell.textContent?.trim() || '',
+            content: this.convertHtmlToTextWithLineBreaks(cell as HTMLElement),
             styles: { halign: hAlign },
           });
         });
@@ -206,7 +339,7 @@ export class PdfElementProcessorService {
           hAlign = 'justify';
         }
         rowData.push({
-          content: cell.textContent?.trim() || '',
+          content: this.convertHtmlToTextWithLineBreaks(cell as HTMLElement),
           styles: { halign: hAlign },
         });
       });
@@ -218,9 +351,13 @@ export class PdfElementProcessorService {
     autoTable(pdf, {
       head: head,
       body: body,
-      theme: 'grid',
+      theme: 'plain',
       startY: state.currentY,
-      margin: { left: config.margin, right: config.margin },
+      margin: {
+        left: config.margin,
+        right: config.margin,
+        bottom: config.footerHeight + config.margin,
+      },
       styles: {
         font: config.fontFamily,
         fontSize: 11,
@@ -234,6 +371,7 @@ export class PdfElementProcessorService {
       alternateRowStyles: {
         fillColor: '#e0e0e0',
       },
+      pageBreak: 'auto',
     });
 
     state.currentY = (pdf as any).lastAutoTable.finalY + 15;

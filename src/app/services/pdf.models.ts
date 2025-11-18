@@ -55,6 +55,7 @@ export interface ElementColors {
 export interface TextSegment {
   text: string;
   bold: boolean;
+  isLineBreak?: boolean;
 }
 
 export interface HeadingConfig {

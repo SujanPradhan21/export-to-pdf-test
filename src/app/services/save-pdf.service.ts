@@ -157,6 +157,9 @@ export class SavePdfService {
           case 'h1':
           case 'h2':
           case 'h3':
+          case 'h4':
+          case 'h5':
+          case 'h6':
             this.elementProcessor.processHeading(
               element,
               tagName,
@@ -196,7 +199,8 @@ export class SavePdfService {
               pdf,
               state,
               config,
-              checkNewPage
+              checkNewPage,
+              0 // Start with indent level 0
             );
             break;
 
@@ -214,6 +218,11 @@ export class SavePdfService {
               addHeader,
               addFooter
             );
+            break;
+
+          case 'br':
+            checkNewPage(6);
+            state.currentY += 6;
             break;
 
           default:

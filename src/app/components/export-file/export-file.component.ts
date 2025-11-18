@@ -7,8 +7,26 @@ import { SavePdfService } from 'src/app/services/save-pdf.service';
   styleUrls: ['./export-file.component.css'],
 })
 export class ExportFileComponent implements OnInit {
-  headerText: string = 'Dummy Header Text';
   headerTextCheck: boolean = false;
+  frontEndData: any = {
+    firstName: 'John',
+    lastName: 'Doe',
+    date: new Date(),
+    addressLine1: '123 Main St',
+    addressLine2: '',
+    city: 'Anytown',
+    state: 'CA',
+    zipCode: '12345',
+    projectOverView: {
+      client: 'PACE EQUITY LLC',
+      cosigner: 'test name',
+      dateOfIssuance: 'November 14, 2025',
+      propertyAddress: '123 Main St',
+      projectDescription: 'Animi dolor volupta',
+      localPACEProgram: '123 test',
+      proposedAmount: '600,000',
+    },
+  };
   constructor(private pdfService: SavePdfService) {}
   ngOnInit() {
     // this.saveAsPDF();

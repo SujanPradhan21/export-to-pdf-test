@@ -25,6 +25,13 @@ export class PdfTextRendererService {
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement;
       const tag = el.tagName.toLowerCase();
+      
+      // Handle line breaks
+      if (tag === 'br') {
+        segments.push({ text: '', bold: isBold, isLineBreak: true });
+        return segments;
+      }
+      
       const childIsBold = tag === 'b' || tag === 'strong' || isBold;
 
       for (const child of Array.from(el.childNodes)) {
@@ -72,6 +79,31 @@ export class PdfTextRendererService {
     let lineSegments: Array<{ text: string; bold: boolean; x: number }> = [];
 
     for (const segment of segments) {
+      // Handle line breaks
+      if (segment.isLineBreak) {
+        // Render current line if there's content
+        if (lineSegments.length > 0) {
+          this.renderLineSegments(pdf, lineSegments, state.currentY);
+          lineSegments = [];
+        }
+        
+        // Move to next line
+        state.currentY += 6;
+        checkNewPage(7);
+
+        // Recalculate position for new line
+        if (
+          state.floatingImage &&
+          state.currentY >= state.floatingImage.endY
+        ) {
+          state.floatingImage = null;
+        }
+
+        context = this.calculateTextContext(state, config);
+        currentX = context.textStartX;
+        continue;
+      }
+
       pdf.setFont(config.fontFamily, segment.bold ? 'bold' : 'normal');
       const words = segment.text.split(/\s+/);
 

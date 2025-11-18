@@ -1,4 +1,4 @@
-<div>
+<div style="width: 70%; margin: 0 auto;">
   <button
     (click)="saveAsPDF()"
     style="
@@ -14,19 +14,342 @@
     id="pdf-content"
     style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
   >
-    <h1 *ngIf="!headerTextCheck" style="text-align: center">
-      {{ headerText }}
-    </h1>
-
-    <h2 style="background-color: #080077; color: white">Introduction</h2>
-    <p style="text-align: end">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque
-      fermentum, nunc nec varius dictum, purus nunc dapibus elit, at venenatis
-      nunc lorem ac eros.<strong>test teste stest</strong> Sed euismod, justo
-      nec commodo ultricies, sapien velit suscipit nunc, vel tempor risus eros
-      non ligulsa. Curabitur sit amet eros a mauris porttitor gravida.
+    <h3 *ngIf="!headerTextCheck" style="text-align: center">
+      FINANCING COMMITMENT AND PROJECT DEVELOPMENT AGREEMENT PREPARED FOR PACE
+      EQUITY LLC
+    </h3>
+    <div
+      width="100%"
+      style="display: flex; flex-direction: column; align-items: center"
+    >
+      <img src="assets/Picture1.png" alt="Logo" />
+      <img src="assets/Picture2.jpg" alt="Logo" />
+    </div>
+    <br />
+    <p>{{ frontEndData.date | date : "dd/MM/yyyy" }}</p>
+    <p>{{ frontEndData.firstName }} {{ frontEndData.lastName }}</p>
+    <p>{{ frontEndData.addressLine1 }}</p>
+    <p>{{ frontEndData.addressLine2 || " " }}</p>
+    <p>
+      {{ frontEndData.city }}, {{ frontEndData.state }}
+      {{ frontEndData.zipCode }}
     </p>
-    <div style="margin-bottom: 20px; overflow: auto">
+
+    <p>Dear {{ frontEndData.firstName }},</p>
+    <p>
+      PACE Equity is pleased to present a summary of proposed terms ("Term
+      Sheet") for a PACE Equity financing for our 1st january 2025 project. We
+      have been a C-PACE direct lender and project developer since our company
+      was founded over a decade ago. Our strategic approach to financing led us
+      to fund several industry firsts, applying C-PACE to New Construction,
+      Historic Tax Credits, New Market Tax Credits, TIF, and Opportunity Zone
+      projects
+    </p>
+    <p>We offer unique benefits to our clients:</p>
+    <h3 style="background-color: #080077; color: white">
+      CAPITAL CONTROL WITH OUR OWN FUND
+    </h3>
+    <p>
+      We are a direct balance sheet lender backed by a $20b asset manager. Our
+      credit review process and investment committee are internal, which means
+      you have direct access to decision makers. All underwriting, disbursement,
+      servicing, and asset management is performed by PACE Equity employees.
+    </p>
+    <h3 style="background-color: #080077; color: white">OUR REVIEW PROCESS</h3>
+    <p>
+      We have completed a review of your project with our in-house team of
+      experts to provide you with an initial expectation of funding. This is a
+      unique offering by PACE Equity. Each jurisdiction we fund in has vastly
+      different requirements and we offer a customized solution for each client.
+      This allows us to provide a certainty of execution you can count on.
+    </p>
+    <h3 style="background-color: #080077; color: white">
+      IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT
+    </h3>
+    <p>
+      IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT With PACE Equity,
+      no third-party energy engineers or consultants are required. Our deeply
+      experienced in-house engineering team performs the required energy study
+      specific to your project and state/local requirements. This report
+      determines the funding amount and amortization term.
+    </p>
+    <h3 style="background-color: #080077; color: white">CUSTOMER EXPERIENCE</h3>
+    <p>
+      Our 9.8 / 10 customer experience rating means you have a great experience,
+      every time.
+    </p>
+    <h3 style="font-size: 20px; text-decoration: underline">
+      Project Overview
+    </h3>
+
+    <!-- Example: Key-Value pairs with underlined text using table for alignment -->
+    <table
+      style="border-collapse: collapse; font-family: Arial; font-size: 14px"
+    >
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">Client</td>
+        <td>PACE EQUITY LLC</td>
+      </tr>
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">Cosigner</td>
+        <td>test name</td>
+      </tr>
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">
+          Date of Issuance
+        </td>
+        <td>November 14, 2025</td>
+      </tr>
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">
+          Property Address
+        </td>
+        <td>(your address here)</td>
+      </tr>
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">
+          Project Description
+        </td>
+        <td>Animi dolor volupta</td>
+      </tr>
+      <tr>
+        <td style="font-weight: bold; padding: 4px 20px 4px 0">
+          Local PACE Program
+        </td>
+        <td>
+          ${{ frontEndData.projectOverView.proposedAmount }} of Direct Costs.<br />
+          The Total Amount Financed will include the Direct Costs, plus all
+          fees, closing expenses, and capitalized interest as defined herein.<br />
+          Final funding is subject to a detailed construction budget by trade
+          and may be reduced if not supported by eligible improvements.<br />
+          PACE Equity will fund in [# of stages: two, three, four…] closings.
+          $[x,000] for Tranche 1 [$x,000] for Tranche 2 [and $x,000 for Tranche
+          3], each subject to the approval of the construction lender. The
+          second closing will occur [time between funding: 6 months, a year,
+          etc.] after the first or as directed by Client. Client may elect to
+          change these amounts, so long as each tranche is a minimum of $10m.<br />
+          Assessment Reserve: Direct Costs include a $xxx,xxx Reserve to fund X
+          assessment installments.<br />
+          The Proposed Amount is subject to a review of the eligible
+          improvements and PACE Equity underwriting criteria.
+        </td>
+      </tr>
+    </table>
+    <br />
+    <h4 style="text-decoration: underline; color: #251caa">
+      UNDERWRITING REQUIREMENTS AND CONDITIONS TO CLOSE
+    </h4>
+    <p>
+      Standard for transactions of this type, including but not limited to, the
+      following are conditions to close. A complete list of eligibility criteria
+      is available upon request.
+    </p>
+    <ul>
+      <li>
+        <strong>Appraisal. </strong>Receipt of a appraisal of the property
+        within 18 months of closing in a form and from an appraiser reasonably
+        acceptable to PACE Equity, which reflects a valuation such that the
+        Total Amount Financed by PACE Equity will not exceed 25% of value and
+        supports the financial projections of the project. The debt plus the
+        Total Amount Financed cannot exceed 95% of value.
+      </li>
+      <li>
+        <strong>Financial Review. </strong>Financials must demonstrate
+        satisfactory Debt Service Coverage Ratio 12.00x inclusive of any
+        mortgage and Annual PACE Assessment. PACE Equity requires 5 years of
+        projections in the case of development and major renovation projects and
+        3 years of reviewed or audited historical financials for
+        renovation/solar projects. This may include a review of the rent roll
+        and reviewed financials for tenants occupying over 50% of the building.
+      </li>
+      <li>
+        <strong>Development and Major Renovation Projects. </strong>For projects
+        which are major building renovations, gut-rehab and ground up new
+        construction:
+        <ul>
+          <li>
+            A minimum of <strong>10%</strong> cash equity. Cash equity includes
+            land contribution, cash contributed, and pre-development expenses
+            incurred. Land contribution is valued at lesser of recent purchase
+            price or appraised value.
+          </li>
+          <li>
+            Prior to the first PACE Equity disbursement, confirmation all
+            proceeds to complete the project are to be funded in escrow, except
+            for the construction loan. The construction loan shall be closed and
+            available for disbursement. There shall be a general contractor and
+            GMP contract for the entire project, which shall be reviewed during
+            underwriting.
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <h4>Energy Engineering and Building Design Optimization</h4>
+    <ol>
+      <li>
+        Our internal Energy Solution Development Leader and an external energy
+        modeler will create 3 building models:
+        <ol type="a">
+          <li>A baseline of current code or existing building conditions</li>
+          <li>Current proposed building design or improvements</li>
+          <li>PACE Equity's Low Carbon Objective</li>
+        </ol>
+      </li>
+      <li>
+        Evaluate and analyze the engineering drawings for opportunities to
+        optimize design, reduce total cost of ownership and boost return on
+        equity.
+      </li>
+      <li>
+        <strong>Provide</strong> an energy savings guarantee to comply with
+        state requirements (only in WI/MI)
+      </li>
+    </ol>
+    <p>Agreed and Accepted:</p>
+
+    <!-- Signature Section -->
+    <div style="margin-top: 20px; margin-bottom: 20px">
+      <!-- Top Section: Two Columns -->
+      <table
+        style="
+          width: 100%;
+          border-collapse: collapse;
+          border: 2px solid #000000;
+          margin-bottom: 10px;
+        "
+      >
+        <tr style="border-bottom: 2px solid #000000">
+          <!-- Left Column: PACE Equity, LLC -->
+          <td
+            style="
+              width: 50%;
+              border-right: 2px solid #000000;
+              padding: 15px;
+              vertical-align: top;
+            "
+          >
+            <p style="color: #ff0000; font-weight: bold; margin: 0 0 15px 0">
+              PACE Equity, LLC:
+            </p>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">By:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Name:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Title:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Date:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+          </td>
+
+          <!-- Right Column: Client -->
+          <td style="width: 50%; padding: 15px; vertical-align: top">
+            <p style="color: #ff0000; font-weight: bold; margin: 0 0 15px 0">
+              Client:
+              <span style="background-color: #ffff00">{{
+                frontEndData.projectOverView.client
+              }}</span>
+            </p>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">By:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Name:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Title:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Date:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 15px">
+            <p style="color: #ff0000; font-weight: bold; margin: 0 0 15px 0">
+              Cosigner:
+              <span style="background-color: #ffff00">{{
+                frontEndData.projectOverView.cosigner
+              }}</span>
+            </p>
+            <div style="min-height: 20px">-</div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">By:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Name:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+            <div style="margin-bottom: 12px">
+              <span style="color: #ff0000">Title:</span>
+              <div style="margin-top: 5px; min-height: 20px">-</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- <table
+      style="
+        width: 100%;
+        border-collapse: collapse;
+        border: 2px solid #000000;
+        margin-bottom: 10px;
+      "
+    >
+      <tr style="border-bottom: 2px solid #000000">
+        <td>
+          <strong>PACE Equity LLC:</strong>
+          <br />
+          <strong>By:</strong>
+          <br />
+          <strong>Name:</strong>
+          <br />
+          <strong>Title:</strong>
+          <br />
+          <strong>Date:</strong>
+        </td>
+        <td>
+          <strong>Client: Pace Equity LLC</strong>
+          <br />
+          <strong>By:</strong>
+          <br />
+          <strong>Name:</strong>
+          <br />
+          <strong>Title:</strong>
+          <br />
+          <strong>Date:</strong>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Cosigner: test name</strong>
+          <br />
+          <strong>By:</strong>
+          <br />
+          <strong>Name:</strong>
+          <br />
+          <strong>Title:</strong>
+          <br />
+          <strong>Date:</strong>
+        </td>
+      </tr>
+    </table> -->
+
+    <!-- <div style="margin-bottom: 20px; overflow: auto">
       <img
         src="assets/test-img.jpg"
         alt="testImg"
@@ -42,8 +365,9 @@
         feugiat justo. Aenean luctus libero nec magna egestas, vitae placerat
         orci tempor.tets
       </p>
-    </div>
-    <table
+    </div> -->
+
+    <!-- <table
       style="width: 100%; border-collapse: collapse; margin: 20px 0"
       id="my-table"
     >
@@ -109,8 +433,9 @@
           </td>
         </tr>
       </tbody>
-    </table>
-    <h2 style="background-color: #080077; color: white">Section 1: Overview</h2>
+    </table> -->
+
+    <!-- <h2 style="background-color: #080077; color: white">Section 1: Overview</h2>
     <p>
       Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere
       cubilia curae; Sed in nunc sit amet libero mollis consequat. Morbi non
@@ -273,6 +598,6 @@
       Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium
       doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo
       inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
-    </p>
+    </p> -->
   </div>
 </div>
