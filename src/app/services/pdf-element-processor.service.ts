@@ -42,14 +42,14 @@ export class PdfElementProcessorService {
     h5: {
       fontSize: 10,
       spacing: 4,
-      lineHeight: 3,
+      lineHeight: 5,
       extraSpacing: 0,
       bgOffset: -3,
     },
     h6: {
       fontSize: 8,
       spacing: 2,
-      lineHeight: 2,
+      lineHeight: 5,
       extraSpacing: 0,
       bgOffset: -2,
     },
@@ -60,6 +60,13 @@ export class PdfElementProcessorService {
     private textRenderer: PdfTextRendererService,
     private configService: PdfConfigService
   ) {}
+
+  /**
+   * Get heading configuration for a given tag
+   */
+  getHeadingConfig(tagName: string): HeadingConfig | undefined {
+    return this.headingConfigs[tagName];
+  }
 
   /**
    * Process heading elements (h1, h2, h3)
@@ -86,6 +93,25 @@ export class PdfElementProcessorService {
     const lines = pdf.splitTextToSize(text, config.maxLineWidth);
     const colors = this.configService.extractElementColors(element);
 
+    // Get text alignment from computed style
+    const computedStyle = window.getComputedStyle(element);
+    const textAlign = computedStyle.textAlign || 'left';
+
+    // Determine alignment and X position
+    let align: 'left' | 'center' | 'right' | 'justify' = 'left';
+    let textX = config.margin;
+
+    if (textAlign === 'center') {
+      align = 'center';
+      textX = config.pageWidth / 2; // Center of page
+    } else if (textAlign === 'right' || textAlign === 'end') {
+      align = 'right';
+      textX = config.pageWidth - config.margin; // Right margin
+    } else if (textAlign === 'justify') {
+      align = 'justify';
+      textX = config.margin;
+    }
+
     lines.forEach((line: string) => {
       if (colors.hasBackground) {
         pdf.setFillColor(colors.backgroundColor);
@@ -98,7 +124,7 @@ export class PdfElementProcessorService {
         );
       }
       pdf.setTextColor(colors.textColor);
-      pdf.text(line, config.margin, state.currentY);
+      pdf.text(line, textX, state.currentY, { align });
       state.currentY += lineHeight;
     });
 

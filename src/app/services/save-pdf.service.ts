@@ -35,8 +35,8 @@ export class SavePdfService {
       footerLogoBase64,
       showHeaderOn = 'all',
       showFooterOn = 'all',
-      showCoverPage = false,  // NEW: Default to false
-      coverPageElement = null,  // NEW: Default to null
+      showCoverPage = false, // NEW: Default to false
+      coverPageElement = null, // NEW: Default to null
     } = options;
 
     // Load header and footer logos
@@ -59,7 +59,7 @@ export class SavePdfService {
 
     const pdf = new jsPDF('p', 'mm', 'a4');
     const config = this.configService.initializePdfConfig(pdf);
-    
+
     // NEW: Render cover page if enabled and element is provided
     if (showCoverPage && coverPageElement) {
       await this.renderCoverPage(pdf, coverPageElement, config);
@@ -209,6 +209,18 @@ export class SavePdfService {
             }
             pdf.setFont(previousFont.fontName, previousFont.fontStyle);
             break;
+          //case for italic
+          case 'i':
+            const previousFontToItalic = pdf.getFont();
+            pdf.setFont(config.fontFamily, 'italic');
+            for (const child of Array.from(element.childNodes)) {
+              await processCoverNode(child);
+            }
+            pdf.setFont(
+              previousFontToItalic.fontName,
+              previousFontToItalic.fontStyle
+            );
+            break;
 
           case 'ul':
           case 'ol':
@@ -230,7 +242,7 @@ export class SavePdfService {
               coverState,
               config,
               () => {}, // No header on cover
-              () => {}  // No footer on cover
+              () => {} // No footer on cover
             );
             break;
 
@@ -242,7 +254,7 @@ export class SavePdfService {
               config,
               () => false, // No page breaks on cover
               () => {}, // No header on cover
-              () => {}  // No footer on cover
+              () => {} // No footer on cover
             );
             break;
 
@@ -264,6 +276,150 @@ export class SavePdfService {
     for (const node of Array.from(coverElement.childNodes)) {
       await processCoverNode(node);
     }
+  }
+
+  /**
+   * Check if an element is a container that should be kept together
+   */
+  private shouldKeepContainerTogether(element: HTMLElement): boolean {
+    const tagName = element.tagName.toLowerCase();
+    const containerTags = [
+      'div',
+      'section',
+      'article',
+      'aside',
+      'header',
+      'footer',
+      'main',
+    ];
+
+    if (!containerTags.includes(tagName)) {
+      return false;
+    }
+
+    // Check if container has block-level children
+    const blockLevelTags = [
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'p',
+      'ul',
+      'ol',
+      'table',
+      'div',
+      'section',
+      'article',
+    ];
+    const hasBlockChildren = Array.from(element.children).some((child) =>
+      blockLevelTags.includes(child.tagName.toLowerCase())
+    );
+
+    return hasBlockChildren;
+  }
+
+  /**
+   * Estimate the minimum height needed for a container element
+   */
+  private estimateContainerHeight(
+    element: HTMLElement,
+    pdf: jsPDF,
+    config: PdfConfig
+  ): number {
+    let estimatedHeight = 0;
+    const blockLevelTags = [
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'p',
+      'ul',
+      'ol',
+      'table',
+      'div',
+      'section',
+      'article',
+      'img',
+    ];
+    const containerTags = [
+      'div',
+      'section',
+      'article',
+      'aside',
+      'header',
+      'footer',
+      'main',
+    ];
+
+    // Get direct children only
+    const children = Array.from(element.children);
+
+    if (children.length === 0) {
+      // If no children, estimate based on text content
+      const text = element.textContent?.trim() || '';
+      if (text) {
+        const lines = pdf.splitTextToSize(text, config.maxLineWidth);
+        estimatedHeight = lines.length * 6 + 3;
+      }
+      return estimatedHeight;
+    }
+
+    // Estimate height for first few block-level children
+    let blockChildrenCount = 0;
+    for (const child of children) {
+      const childTag = child.tagName.toLowerCase();
+
+      if (blockLevelTags.includes(childTag)) {
+        blockChildrenCount++;
+
+        if (childTag.startsWith('h')) {
+          const headingConfig =
+            this.elementProcessor.getHeadingConfig(childTag);
+          if (headingConfig) {
+            const text = child.textContent?.trim() || '';
+            const lines = pdf.splitTextToSize(text, config.maxLineWidth);
+            estimatedHeight +=
+              headingConfig.spacing +
+              lines.length * headingConfig.lineHeight +
+              headingConfig.extraSpacing;
+          }
+        } else if (childTag === 'p' || childTag === 'span') {
+          const text = child.textContent?.trim() || '';
+          const lines = pdf.splitTextToSize(text, config.maxLineWidth);
+          estimatedHeight += lines.length * 6 + 3;
+        } else if (childTag === 'ul' || childTag === 'ol') {
+          const items = child.querySelectorAll('li');
+          estimatedHeight += items.length * 7 + 3;
+        } else if (childTag === 'table') {
+          const rows = child.querySelectorAll('tr');
+          estimatedHeight += rows.length * 8 + 10;
+        } else if (childTag === 'img') {
+          const img = child as HTMLImageElement;
+          const imgHeight = img.height * 0.264583 || 50;
+          estimatedHeight += imgHeight + 10;
+        } else if (containerTags.includes(childTag)) {
+          // For nested containers, add a minimum estimate
+          estimatedHeight += 20;
+        }
+
+        // Only estimate first 3 block-level children to avoid over-estimation
+        if (blockChildrenCount >= 3) {
+          break;
+        }
+      }
+    }
+
+    // Add some padding for spacing between elements
+    if (blockChildrenCount > 1) {
+      estimatedHeight += (blockChildrenCount - 1) * 3;
+    }
+
+    // If we couldn't estimate, return a minimum safe height
+    return estimatedHeight > 0 ? estimatedHeight : 30;
   }
 
   /**
@@ -331,7 +487,17 @@ export class SavePdfService {
             }
             pdf.setFont(previousFont.fontName, previousFont.fontStyle);
             break;
-
+          case 'i':
+            const previousFontToItalic = pdf.getFont();
+            pdf.setFont(config.fontFamily, 'italic');
+            for (const child of Array.from(element.childNodes)) {
+              await processNode(child);
+            }
+            pdf.setFont(
+              previousFontToItalic.fontName,
+              previousFontToItalic.fontStyle
+            );
+            break;
           case 'ul':
           case 'ol':
             this.elementProcessor.processList(
@@ -374,6 +540,31 @@ export class SavePdfService {
             break;
 
           default:
+            // Check if this is a container that should be kept together
+            if (this.shouldKeepContainerTogether(element)) {
+              const estimatedHeight = this.estimateContainerHeight(
+                element,
+                pdf,
+                config
+              );
+              const availableSpace = config.contentMaxY - state.currentY;
+              const minSpaceOnPage = config.contentMaxY - config.contentStartY;
+
+              // If container doesn't fit on current page and we're not at the start of a new page, move to new page
+              // Only move if the estimated height is significant (more than 20mm) to avoid unnecessary page breaks
+              if (
+                estimatedHeight > 20 &&
+                estimatedHeight > availableSpace &&
+                availableSpace < minSpaceOnPage * 0.8
+              ) {
+                pdf.addPage();
+                state.pageNumber++;
+                addHeader(state.pageNumber);
+                addFooter(state.pageNumber);
+                state.currentY = config.contentStartY;
+              }
+            }
+
             // Process children for other elements
             for (const child of Array.from(element.childNodes)) {
               await processNode(child);
