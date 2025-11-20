@@ -403,9 +403,9 @@ export class PdfElementProcessorService {
       },
       pageBreak: 'avoid',
       didDrawPage: (data: any) => {
-        const currentPageNum = data.pageNumber + startPageNumber;
-        addHeader(currentPageNum);
-        addFooter(currentPageNum);
+        // This ensures correct numbering when cover page exists
+        addHeader(state.pageNumber);
+        addFooter(state.pageNumber);
       },
     });
     const finalPageNumber = pdf.getNumberOfPages();
