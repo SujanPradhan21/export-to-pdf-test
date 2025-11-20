@@ -35,11 +35,13 @@
     style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
   >
     <br />
-    <p>{{ frontEndData.date | date : "dd/MM/yyyy" }}</p>
-    <p>{{ frontEndData.firstName }} {{ frontEndData.lastName }}</p>
-    <p>{{ frontEndData.addressLine1 }}</p>
-    <p *ngIf="frontEndData.addressLine2 as addr2">{{ addr2 }}</p>
     <p>
+      {{ frontEndData.date | date : "dd/MM/yyyy" }}<br />
+      {{ frontEndData.firstName }} {{ frontEndData.lastName }}<br />
+      {{ frontEndData.addressLine1 }}<br />
+      <ng-container *ngIf="frontEndData.addressLine2">
+        {{ frontEndData.addressLine2 }}<br />
+      </ng-container>
       {{ frontEndData.city }}, {{ frontEndData.state }}
       {{ frontEndData.zipCode }}
     </p>
@@ -47,13 +49,13 @@
     <p>Dear {{ frontEndData.firstName }},<i>Italic text</i></p>
 
     <p>
-      <b>PACE Equity</b> is pleased to present a summary of proposed terms ("Term
-      Sheet") for a PACE Equity financing for our 1st january 2025 project. We
-      have been a C-PACE direct lender and project developer since our company
-      was founded over a decade ago. Our strategic approach to financing led us
-      to fund several industry firsts, applying C-PACE to New Construction,
-      Historic Tax Credits, New Market Tax Credits, TIF, and Opportunity Zone
-      projects
+      <b>PACE Equity</b> is pleased to present a summary of proposed terms
+      ("Term Sheet") for a PACE Equity financing for our 1st january 2025
+      project. We have been a C-PACE direct lender and project developer since
+      our company was founded over a decade ago. Our strategic approach to
+      financing led us to fund several industry firsts, applying C-PACE to New
+      Construction, Historic Tax Credits, New Market Tax Credits, TIF, and
+      Opportunity Zone projects
     </p>
     <p>We offer unique benefits to our clients:</p>
     <h3 style="background-color: #080077; color: white">
