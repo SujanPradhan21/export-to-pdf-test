@@ -8,8 +8,8 @@ import { SavePdfService } from 'src/app/services/save-pdf.service';
 })
 export class ExportFileComponent implements OnInit {
   headerTextCheck: boolean = false;
-  includeCoverPage: boolean = true; // NEW: Toggle to enable/disable cover page
-  
+  includeCoverPage: boolean = true;
+
   frontEndData: any = {
     firstName: 'John',
     lastName: 'Doe',
@@ -29,28 +29,30 @@ export class ExportFileComponent implements OnInit {
       proposedAmount: '600,000',
     },
   };
-  
+
   constructor(private pdfService: SavePdfService) {}
-  
+
   ngOnInit() {
     // this.saveAsPDF();
   }
-  
+
   saveAsPDF() {
     const content = document.getElementById('pdf-content');
-    const coverPage = document.getElementById('cover-page-content'); // NEW: Get cover page element
-    
+    const coverPage = document.getElementById('cover-page-content');
+
     if (content) {
       try {
         this.pdfService.generatePDF(content as HTMLElement, {
           filename: 'report.pdf',
           headerLogoUrl: 'assets/cover_logo.png',
           footerLogoUrl: 'assets/footer.png',
-          headerText: 'Comprehensive Dummy Report',
-          showCoverPage: this.includeCoverPage, // NEW: Pass the flag
-          coverPageElement: this.includeCoverPage ? (coverPage as HTMLElement) : null, // NEW: Pass cover element if enabled
-          showHeaderOn: this.includeCoverPage ? 'all-except-first' : 'all', // NEW: Don't show header on cover page
-          showFooterOn: this.includeCoverPage ? 'all-except-first' : 'all', // NEW: Don't show footer on cover page
+          headerText: 'PACE EQUITY LLC',
+          showCoverPage: this.includeCoverPage,
+          coverPageElement: this.includeCoverPage
+            ? (coverPage as HTMLElement)
+            : null,
+          showHeaderOn: 'all',
+          showFooterOn: 'all',
         });
         console.log('PDF generated successfully');
       } catch (error) {

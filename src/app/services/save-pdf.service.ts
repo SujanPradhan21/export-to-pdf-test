@@ -30,13 +30,13 @@ export class SavePdfService {
       filename = 'report.pdf',
       headerLogoUrl,
       headerLogoBase64,
-      headerText = 'Company Name - Report',
+      headerText = '',
       footerLogoUrl,
       footerLogoBase64,
       showHeaderOn = 'all',
       showFooterOn = 'all',
-      showCoverPage = false, // NEW: Default to false
-      coverPageElement = null, // NEW: Default to null
+      showCoverPage = false,
+      coverPageElement = null,
     } = options;
 
     // Load header and footer logos
@@ -68,7 +68,7 @@ export class SavePdfService {
 
     const state: PdfPageState = {
       currentY: config.contentStartY,
-      pageNumber: showCoverPage && coverPageElement ? 2 : 1, // Adjust page number if cover exists
+      pageNumber: 1, // Always start at 1 for content pages (cover page doesn't count)
       floatingImage: null,
     };
 
@@ -120,7 +120,7 @@ export class SavePdfService {
       addHeader(state.pageNumber);
       addFooter(state.pageNumber);
     } else {
-      // If cover page exists, add header/footer starting from page 2
+      // If cover page exists, add header/footer starting from page 1 (first content page)
       addHeader(state.pageNumber);
       addFooter(state.pageNumber);
     }
@@ -605,7 +605,7 @@ export class SavePdfService {
     }
 
     pdf.setFontSize(16);
-    pdf.setFont(config.fontFamily, 'bold');
+    pdf.setFont(config.fontFamily, 'normal');
     pdf.text(headerText, config.margin, 13, { baseline: 'top' });
   }
 
