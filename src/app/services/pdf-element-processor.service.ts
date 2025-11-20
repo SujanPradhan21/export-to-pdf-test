@@ -286,7 +286,9 @@ export class PdfElementProcessorService {
     element: HTMLElement,
     pdf: jsPDF,
     state: PdfPageState,
-    config: PdfConfig
+    config: PdfConfig,
+    addHeader: (pageNum: number) => void,
+    addFooter: (pageNum: number) => void
   ): void {
     const tableElement = element as HTMLTableElement;
     const head: any[][] = [];
@@ -348,20 +350,22 @@ export class PdfElementProcessorService {
       }
     });
 
+    const startPageNumber = pdf.getNumberOfPages();
     autoTable(pdf, {
       head: head,
       body: body,
-      theme: 'plain',
+      theme: 'grid',
       startY: state.currentY,
       margin: {
         left: config.margin,
         right: config.margin,
+        top: config.contentStartY,
         bottom: config.footerHeight + config.margin,
       },
       styles: {
         font: config.fontFamily,
         fontSize: 11,
-        cellPadding: 5,
+        cellPadding: 1,
       },
       headStyles: {
         fillColor: '#080077',
@@ -369,15 +373,28 @@ export class PdfElementProcessorService {
         fontStyle: 'bold',
       },
       alternateRowStyles: {
-        fillColor: '#e0e0e0',
+        // fillColor: '#e0e0e0',
       },
-      pageBreak: 'auto',
+      pageBreak: 'avoid',
+      didDrawPage: (data: any) => {
+        const currentPageNum = data.pageNumber + startPageNumber;
+        addHeader(currentPageNum);
+        addFooter(currentPageNum);
+      },
     });
-
+    const finalPageNumber = pdf.getNumberOfPages();
     state.currentY = (pdf as any).lastAutoTable.finalY + 15;
 
+    if (finalPageNumber > startPageNumber) {
+      state.pageNumber = finalPageNumber;
+    }
+
     if (state.currentY > config.contentMaxY) {
-      state.pageNumber = pdf.getNumberOfPages();
+      pdf.addPage();
+      state.pageNumber++;
+      addHeader(state.pageNumber);
+      addFooter(state.pageNumber);
+      state.currentY = config.contentStartY;
     }
   }
 

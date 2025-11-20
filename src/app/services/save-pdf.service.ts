@@ -35,6 +35,8 @@ export class SavePdfService {
       footerLogoBase64,
       showHeaderOn = 'all',
       showFooterOn = 'all',
+      showCoverPage = false,  // NEW: Default to false
+      coverPageElement = null,  // NEW: Default to null
     } = options;
 
     // Load header and footer logos
@@ -57,9 +59,16 @@ export class SavePdfService {
 
     const pdf = new jsPDF('p', 'mm', 'a4');
     const config = this.configService.initializePdfConfig(pdf);
+    
+    // NEW: Render cover page if enabled and element is provided
+    if (showCoverPage && coverPageElement) {
+      await this.renderCoverPage(pdf, coverPageElement, config);
+      pdf.addPage(); // Add a new page after cover for main content
+    }
+
     const state: PdfPageState = {
       currentY: config.contentStartY,
-      pageNumber: 1,
+      pageNumber: showCoverPage && coverPageElement ? 2 : 1, // Adjust page number if cover exists
       floatingImage: null,
     };
 
@@ -106,9 +115,15 @@ export class SavePdfService {
       return false;
     };
 
-    // Add first page header and footer
-    addHeader(state.pageNumber);
-    addFooter(state.pageNumber);
+    // Add first page header and footer (only if no cover page)
+    if (!showCoverPage || !coverPageElement) {
+      addHeader(state.pageNumber);
+      addFooter(state.pageNumber);
+    } else {
+      // If cover page exists, add header/footer starting from page 2
+      addHeader(state.pageNumber);
+      addFooter(state.pageNumber);
+    }
 
     // Process content
     await this.processContent(
@@ -123,6 +138,132 @@ export class SavePdfService {
 
     // Save the PDF
     pdf.save(filename);
+  }
+
+  /**
+   * NEW: Render cover page (no headers/footers)
+   */
+  private async renderCoverPage(
+    pdf: jsPDF,
+    coverElement: HTMLElement,
+    config: PdfConfig
+  ): Promise<void> {
+    // Create a temporary state for cover page
+    const coverState: PdfPageState = {
+      currentY: config.margin + 20, // Start a bit lower for better spacing
+      pageNumber: 1,
+      floatingImage: null,
+    };
+
+    // Process cover page content (similar to processContent but without headers/footers)
+    const processCoverNode = async (node: Node): Promise<void> => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent?.trim();
+        if (text) {
+          this.textRenderer.renderSimpleText(
+            pdf,
+            text,
+            coverState,
+            config,
+            () => false // No page breaks on cover
+          );
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = node as HTMLElement;
+        const tagName = element.tagName.toLowerCase();
+
+        switch (tagName) {
+          case 'h1':
+          case 'h2':
+          case 'h3':
+          case 'h4':
+          case 'h5':
+          case 'h6':
+            this.elementProcessor.processHeading(
+              element,
+              tagName,
+              pdf,
+              coverState,
+              config,
+              () => false // No page breaks on cover
+            );
+            break;
+
+          case 'p':
+          case 'span':
+            this.elementProcessor.processParagraph(
+              element,
+              pdf,
+              coverState,
+              config,
+              () => false // No page breaks on cover
+            );
+            break;
+
+          case 'b':
+          case 'strong':
+            const previousFont = pdf.getFont();
+            pdf.setFont(config.fontFamily, 'bold');
+            for (const child of Array.from(element.childNodes)) {
+              await processCoverNode(child);
+            }
+            pdf.setFont(previousFont.fontName, previousFont.fontStyle);
+            break;
+
+          case 'ul':
+          case 'ol':
+            this.elementProcessor.processList(
+              element,
+              tagName,
+              pdf,
+              coverState,
+              config,
+              () => false, // No page breaks on cover
+              0
+            );
+            break;
+
+          case 'table':
+            this.elementProcessor.processTable(
+              element,
+              pdf,
+              coverState,
+              config,
+              () => {}, // No header on cover
+              () => {}  // No footer on cover
+            );
+            break;
+
+          case 'img':
+            await this.elementProcessor.processImage(
+              element,
+              pdf,
+              coverState,
+              config,
+              () => false, // No page breaks on cover
+              () => {}, // No header on cover
+              () => {}  // No footer on cover
+            );
+            break;
+
+          case 'br':
+            coverState.currentY += 6;
+            break;
+
+          default:
+            // Process children for other elements
+            for (const child of Array.from(element.childNodes)) {
+              await processCoverNode(child);
+            }
+            break;
+        }
+      }
+    };
+
+    // Process all child nodes of cover element
+    for (const node of Array.from(coverElement.childNodes)) {
+      await processCoverNode(node);
+    }
   }
 
   /**
@@ -205,7 +346,14 @@ export class SavePdfService {
             break;
 
           case 'table':
-            this.elementProcessor.processTable(element, pdf, state, config);
+            this.elementProcessor.processTable(
+              element,
+              pdf,
+              state,
+              config,
+              addHeader,
+              addFooter
+            );
             break;
 
           case 'img':

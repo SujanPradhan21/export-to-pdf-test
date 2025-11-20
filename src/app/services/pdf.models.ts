@@ -19,6 +19,8 @@ export interface PdfOptions {
     | 'none'
     | number[]
     | ((pageNum: number) => boolean);
+  showCoverPage?: boolean;
+  coverPageElement?: HTMLElement | null;
 }
 
 export interface PdfConfig {

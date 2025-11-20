@@ -1,4 +1,4 @@
-<div style="width: 70%; margin: 0 auto;">
+<div style="width: 70%; margin: 0 auto">
   <button
     (click)="saveAsPDF()"
     style="
@@ -10,9 +10,11 @@
   >
     Save as PDF
   </button>
+
+  <!-- CoverPage Section -->
   <div
-    id="pdf-content"
-    style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
+    id="cover-page-content"
+    style="display: none; padding: 40px; font-family: Arial, sans-serif"
   >
     <h3 *ngIf="!headerTextCheck" style="text-align: center">
       FINANCING COMMITMENT AND PROJECT DEVELOPMENT AGREEMENT PREPARED FOR PACE
@@ -25,6 +27,13 @@
       <img src="assets/Picture1.png" alt="Logo" />
       <img src="assets/Picture2.jpg" alt="Logo" />
     </div>
+  </div>
+
+  <!-- Main Content Section -->
+  <div
+    id="pdf-content"
+    style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
+  >
     <br />
     <p>{{ frontEndData.date | date : "dd/MM/yyyy" }}</p>
     <p>{{ frontEndData.firstName }} {{ frontEndData.lastName }}</p>
