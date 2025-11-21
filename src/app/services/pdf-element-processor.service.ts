@@ -506,7 +506,7 @@ export class PdfElementProcessorService {
       } else {
         imgX = config.margin + (config.maxLineWidth - imgWidth) / 2;
         pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth, imgHeight);
-        state.currentY += imgHeight + 10;
+        state.currentY += imgHeight + marginBottom;
         state.floatingImage = null;
       }
     } catch (error) {
