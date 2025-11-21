@@ -14,13 +14,13 @@ export class PdfTextRendererService {
   /**
    * Collect text segments from a node with formatting information
    */
-  collectTextSegments(node: Node, isBold: boolean = false): TextSegment[] {
+  collectTextSegments(node: Node, isBold: boolean = false, isItalic: boolean = false): TextSegment[] {
     const segments: TextSegment[] = [];
 
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent || '';
       if (text) {
-        segments.push({ text, bold: isBold });
+        segments.push({ text, bold: isBold, italic: isItalic });
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement;
@@ -28,14 +28,15 @@ export class PdfTextRendererService {
       
       // Handle line breaks
       if (tag === 'br') {
-        segments.push({ text: '', bold: isBold, isLineBreak: true });
+        segments.push({ text: '', bold: isBold, italic: isItalic, isLineBreak: true });
         return segments;
       }
       
       const childIsBold = tag === 'b' || tag === 'strong' || isBold;
+      const childIsItalic = tag === 'i' || tag === 'em' || isItalic;
 
       for (const child of Array.from(el.childNodes)) {
-        segments.push(...this.collectTextSegments(child, childIsBold));
+        segments.push(...this.collectTextSegments(child, childIsBold, childIsItalic));
       }
     }
 
@@ -76,14 +77,14 @@ export class PdfTextRendererService {
   ): void {
     let context = this.calculateTextContext(state, config);
     let currentX = context.textStartX;
-    let lineSegments: Array<{ text: string; bold: boolean; x: number }> = [];
+    let lineSegments: Array<{ text: string; bold: boolean; italic: boolean; x: number }> = [];
 
     for (const segment of segments) {
       // Handle line breaks
       if (segment.isLineBreak) {
         // Render current line if there's content
         if (lineSegments.length > 0) {
-          this.renderLineSegments(pdf, lineSegments, state.currentY);
+          this.renderLineSegments(pdf, lineSegments, state.currentY, config);
           lineSegments = [];
         }
         
@@ -104,7 +105,8 @@ export class PdfTextRendererService {
         continue;
       }
 
-      pdf.setFont(config.fontFamily, segment.bold ? 'bold' : 'normal');
+      const fontStyle = this.getFontStyle(segment.bold, segment.italic);
+      pdf.setFont(config.fontFamily, fontStyle);
       const words = segment.text.split(/\s+/);
 
       for (let i = 0; i < words.length; i++) {
@@ -114,7 +116,7 @@ export class PdfTextRendererService {
         // Check if word fits on current line
         if (currentX + wordWidth > context.textStartX + context.textWidth) {
           // Render current line
-          this.renderLineSegments(pdf, lineSegments, state.currentY);
+          this.renderLineSegments(pdf, lineSegments, state.currentY, config);
 
           // Move to next line
           state.currentY += 6;
@@ -137,6 +139,7 @@ export class PdfTextRendererService {
         lineSegments.push({
           text: word + (i < words.length - 1 ? ' ' : ''),
           bold: segment.bold,
+          italic: segment.italic,
           x: currentX,
         });
         currentX += wordWidth;
@@ -145,8 +148,23 @@ export class PdfTextRendererService {
 
     // Render remaining line
     if (lineSegments.length > 0) {
-      this.renderLineSegments(pdf, lineSegments, state.currentY);
+      this.renderLineSegments(pdf, lineSegments, state.currentY, config);
       state.currentY += 6;
+    }
+  }
+
+  /**
+   * Get font style string based on bold and italic flags
+   */
+  private getFontStyle(bold: boolean, italic: boolean): string {
+    if (bold && italic) {
+      return 'bolditalic';
+    } else if (bold) {
+      return 'bold';
+    } else if (italic) {
+      return 'italic';
+    } else {
+      return 'normal';
     }
   }
 
@@ -155,11 +173,13 @@ export class PdfTextRendererService {
    */
   private renderLineSegments(
     pdf: jsPDF,
-    segments: Array<{ text: string; bold: boolean; x: number }>,
-    y: number
+    segments: Array<{ text: string; bold: boolean; italic: boolean; x: number }>,
+    y: number,
+    config: PdfConfig
   ): void {
     for (const seg of segments) {
-      pdf.setFont(pdf.getFont().fontName, seg.bold ? 'bold' : 'normal');
+      const fontStyle = this.getFontStyle(seg.bold, seg.italic);
+      pdf.setFont(config.fontFamily, fontStyle);
       pdf.text(seg.text, seg.x, y);
     }
   }
