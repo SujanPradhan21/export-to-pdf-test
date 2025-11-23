@@ -292,44 +292,20 @@ export class SavePdfService {
 
   /**
    * Check if an element is a container that should be kept together
+   * Only elements with specific classes (e.g., "paragraph") are kept together
    */
   private shouldKeepContainerTogether(element: HTMLElement): boolean {
-    const tagName = element.tagName.toLowerCase();
-    const containerTags = [
-      'div',
-      'section',
-      'article',
-      'aside',
-      'header',
-      'footer',
-      'main',
-    ];
-
-    if (!containerTags.includes(tagName)) {
+    // Check if element has a class that indicates it should be kept together
+    const keepTogetherClasses = ['paragraph'];
+    
+    if (!element.classList || element.classList.length === 0) {
       return false;
     }
 
-    // Check if container has block-level children
-    const blockLevelTags = [
-      'h1',
-      'h2',
-      'h3',
-      'h4',
-      'h5',
-      'h6',
-      'p',
-      'ul',
-      'ol',
-      'table',
-      'div',
-      'section',
-      'article',
-    ];
-    const hasBlockChildren = Array.from(element.children).some((child) =>
-      blockLevelTags.includes(child.tagName.toLowerCase())
+    // Check if element has any of the specified classes
+    return keepTogetherClasses.some(className => 
+      element.classList.contains(className)
     );
-
-    return hasBlockChildren;
   }
 
   /**
