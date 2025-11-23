@@ -425,6 +425,243 @@ export class PdfElementProcessorService {
   }
 
   /**
+   * Get font style string based on bold and italic flags
+   */
+  private getFontStyleString(bold: boolean, italic: boolean): string {
+    if (bold && italic) {
+      return 'bolditalic';
+    } else if (bold) {
+      return 'bold';
+    } else if (italic) {
+      return 'italic';
+    } else {
+      return 'normal';
+    }
+  }
+
+  /**
+   * Check if an element is a flex-based two-column layout section
+   */
+  isFlexTwoColumnLayout(element: HTMLElement): boolean {
+    if (element.tagName.toLowerCase() !== 'div') {
+      return false;
+    }
+
+    const computedStyle = window.getComputedStyle(element);
+    const display = computedStyle.display;
+    const flexDirection = computedStyle.flexDirection;
+
+    // Check if container has flex column layout
+    if (display !== 'flex' || flexDirection !== 'column') {
+      return false;
+    }
+
+    // Check if it has direct children that are flex rows
+    const children = Array.from(element.children);
+    if (children.length === 0) {
+      return false;
+    }
+
+    // Check if at least one child has the expected flex row pattern
+    let hasFlexRow = false;
+    for (const child of children) {
+      const childStyle = window.getComputedStyle(child as HTMLElement);
+      if (childStyle.display === 'flex') {
+        const childChildren = Array.from(child.children);
+        if (childChildren.length >= 2) {
+          const firstChildStyle = window.getComputedStyle(
+            childChildren[0] as HTMLElement
+          );
+          const flexBasis = firstChildStyle.flexBasis;
+          const flexGrow = firstChildStyle.flexGrow;
+          const flexShrink = firstChildStyle.flexShrink;
+          const fontWeight = firstChildStyle.fontWeight;
+
+          // Check if first child has flex: 0 0 25% (or similar) and is bold
+          if (
+            (flexBasis === '25%' || flexBasis.includes('25%')) &&
+            flexGrow === '0' &&
+            flexShrink === '0' &&
+            (fontWeight === 'bold' || parseInt(fontWeight) >= 700)
+          ) {
+            hasFlexRow = true;
+            break;
+          }
+        }
+      }
+    }
+
+    return hasFlexRow;
+  }
+
+  /**
+   * Process flex-based two-column layout sections
+   */
+  processFlexTwoColumnLayout(
+    element: HTMLElement,
+    pdf: jsPDF,
+    state: PdfPageState,
+    config: PdfConfig,
+    checkNewPage: (requiredHeight: number) => boolean
+  ): void {
+    pdf.setFontSize(11);
+    pdf.setFont(config.fontFamily, 'normal');
+
+    const children = Array.from(element.children);
+    const gap = 8 * 0.264583; // Convert 8px gap to mm (approximately)
+
+    children.forEach((row) => {
+      const rowElement = row as HTMLElement;
+      const rowStyle = window.getComputedStyle(rowElement);
+
+      // Only process if this is a flex row
+      if (rowStyle.display !== 'flex') {
+        // If not a flex row, process as regular content
+        for (const child of Array.from(rowElement.childNodes)) {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const text = child.textContent?.trim();
+            if (text) {
+              this.textRenderer.renderSimpleText(
+                pdf,
+                text,
+                state,
+                config,
+                checkNewPage
+              );
+            }
+          }
+        }
+        return;
+      }
+
+      const rowChildren = Array.from(rowElement.children);
+      if (rowChildren.length < 2) {
+        return;
+      }
+
+      const labelElement = rowChildren[0] as HTMLElement;
+      const valueElement = rowChildren[1] as HTMLElement;
+
+      // Calculate column widths (25% for label, 75% for value)
+      const labelWidth = config.maxLineWidth * 0.25;
+      const valueWidth = config.maxLineWidth * 0.75;
+      const labelX = config.margin;
+      const valueX = config.margin + labelWidth + 5; // 5mm gap between columns
+
+      // Get label text
+      const labelText = labelElement.textContent?.trim() || '';
+      const labelStyle = window.getComputedStyle(labelElement);
+      const isBold = labelStyle.fontWeight === 'bold' || parseInt(labelStyle.fontWeight) >= 700;
+
+      // Get value content (may contain HTML like <br>)
+      const valueSegments = this.textRenderer.collectTextSegments(valueElement);
+
+      // Calculate required height for this row
+      pdf.setFont(config.fontFamily, isBold ? 'bold' : 'normal');
+      const labelLines = pdf.splitTextToSize(labelText, labelWidth);
+      pdf.setFont(config.fontFamily, 'normal');
+
+      // Estimate value height by counting line breaks and text lines
+      let valueText = '';
+      let lineBreakCount = 0;
+      for (const seg of valueSegments) {
+        if (seg.isLineBreak) {
+          lineBreakCount++;
+        } else {
+          valueText += seg.text + ' ';
+        }
+      }
+      const valueTextLines = pdf.splitTextToSize(valueText.trim(), valueWidth);
+      const estimatedValueHeight = (valueTextLines.length + lineBreakCount) * 6;
+
+      const rowHeight = Math.max(labelLines.length * 6, estimatedValueHeight);
+
+      // Check if we need a new page
+      checkNewPage(rowHeight + gap);
+
+      // Store starting Y position
+      const startY = state.currentY;
+      let maxY = startY;
+
+      // Render label
+      pdf.setFont(config.fontFamily, isBold ? 'bold' : 'normal');
+      labelLines.forEach((line: string, index: number) => {
+        pdf.text(line, labelX, startY + index * 6);
+        maxY = Math.max(maxY, startY + (index + 1) * 6);
+      });
+
+      // Render value with custom rendering to handle line breaks properly
+      pdf.setFont(config.fontFamily, 'normal');
+      let currentValueY = startY;
+      let currentLineText = '';
+      let isCurrentLineBold = false;
+      let isCurrentLineItalic = false;
+
+      for (const seg of valueSegments) {
+        if (seg.isLineBreak) {
+          // Render current line if there's content
+          if (currentLineText.trim()) {
+            const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+            pdf.setFont(config.fontFamily, fontStyle);
+            const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
+            lines.forEach((line: string) => {
+              pdf.text(line, valueX, currentValueY);
+              currentValueY += 6;
+              maxY = Math.max(maxY, currentValueY);
+            });
+            currentLineText = '';
+          }
+          // Add line break
+          currentValueY += 6;
+          maxY = Math.max(maxY, currentValueY);
+          checkNewPage(6);
+        } else {
+          // Check if formatting changed
+          if (currentLineText && (seg.bold !== isCurrentLineBold || seg.italic !== isCurrentLineItalic)) {
+            // Render current line before changing format
+            const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+            pdf.setFont(config.fontFamily, fontStyle);
+            const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
+            lines.forEach((line: string) => {
+              pdf.text(line, valueX, currentValueY);
+              currentValueY += 6;
+              maxY = Math.max(maxY, currentValueY);
+            });
+            currentLineText = seg.text; // Start new line with current segment
+            isCurrentLineBold = seg.bold;
+            isCurrentLineItalic = seg.italic;
+          } else {
+            isCurrentLineBold = seg.bold;
+            isCurrentLineItalic = seg.italic;
+            currentLineText += seg.text;
+          }
+        }
+      }
+
+      // Render remaining text
+      if (currentLineText.trim()) {
+        const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+        pdf.setFont(config.fontFamily, fontStyle);
+        const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
+        lines.forEach((line: string) => {
+          pdf.text(line, valueX, currentValueY);
+          currentValueY += 6;
+          maxY = Math.max(maxY, currentValueY);
+        });
+      }
+
+      // Update state to the maximum Y position
+      state.currentY = maxY;
+
+      // Add gap between rows
+      state.currentY += gap;
+    });
+
+    // Reset font
+    pdf.setFont(config.fontFamily, 'normal');
+  }
+
+  /**
    * Process image elements
    */
   async processImage(

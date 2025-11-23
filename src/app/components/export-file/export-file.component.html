@@ -35,8 +35,8 @@
     style="padding: 40px; font-family: Arial, sans-serif; line-height: 1.6"
   >
     <br />
+    {{ frontEndData.date | date : "dd/MM/yyyy" }}<br />
     <p>
-      {{ frontEndData.date | date : "dd/MM/yyyy" }}<br />
       {{ frontEndData.firstName }} {{ frontEndData.lastName }}<br />
       {{ frontEndData.addressLine1 }}<br />
       <ng-container *ngIf="frontEndData.addressLine2">
@@ -58,34 +58,100 @@
       Opportunity Zone projects
     </p>
     <p>We offer unique benefits to our clients:</p>
-    <h3 style="background-color: #080077; color: white">
-      CAPITAL CONTROL WITH OUR OWN FUND
-    </h3>
-    <p>
-      We are a direct balance sheet lender backed by a $20b asset manager. Our
-      credit review process and investment committee are internal, which means
-      you have direct access to decision makers. All underwriting, disbursement,
-      servicing, and asset management is performed by PACE Equity employees.
-    </p>
-    <h3 style="background-color: #080077; color: white">OUR REVIEW PROCESS</h3>
-    <p>
-      We have completed a review of your project with our in-house team of
-      experts to provide you with an initial expectation of funding. This is a
-      unique offering by PACE Equity. Each jurisdiction we fund in has vastly
-      different requirements and we offer a customized solution for each client.
-      This allows us to provide a certainty of execution you can count on.
-    </p>
-    <h3 style="background-color: #080077; color: white">
-      IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT
-    </h3>
-    <p>
-      IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT With PACE Equity,
-      no third-party energy engineers or consultants are required. Our deeply
-      experienced in-house engineering team performs the required energy study
-      specific to your project and state/local requirements. This report
-      determines the funding amount and amortization term. determines the
-      funding amount and amortization term.
-    </p>
+    <!-- ============================================================================================== -->
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-family: Arial, sans-serif;
+      "
+    >
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Client</div>
+        <div style="flex: 1">PACE EQUITY LLC</div>
+      </div>
+
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Cosigner</div>
+        <div style="flex: 1">test name</div>
+      </div>
+
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Date of Issuance</div>
+        <div style="flex: 1">November 14, 2025</div>
+      </div>
+
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Property Address</div>
+        <div style="flex: 1">123 Main St</div>
+      </div>
+
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Project Description</div>
+        <div style="flex: 1">Animi dolor volupta</div>
+      </div>
+
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Local PACE Program</div>
+        <div style="flex: 1">
+          ${{ frontEndData.projectOverView.proposedAmount }} of Direct Costs.<br />
+          The Total Amount Financed will include the Direct Costs, plus all
+          fees, closing expenses, and capitalized interest as defined herein.<br />
+          Final funding is subject to a detailed construction budget by trade
+          and may be reduced if not supported by eligible improvements.<br />
+          PACE Equity will fund in [# of stages: two, three, four…] closings.
+          $[x,000] for Tranche 1 [$x,000] for Tranche 2 [and $x,000 for Tranche
+          3], each subject to the approval of the construction lender. The
+          second closing will occur [time between funding: 6 months, a year,
+          etc.] after the first or as directed by Client. Client may elect to
+          change these amounts, so long as each tranche is a minimum of $10m.<br />
+          Assessment Reserve: Direct Costs include a $xxx,xxx Reserve to fund X
+          assessment installments.<br />
+          The Proposed Amount is subject to a review of the eligible
+          improvements and PACE Equity underwriting criteria.
+        </div>
+      </div>
+    </div>
+    <!-- ============================================================================================== -->
+    <div>
+      <h3 style="background-color: #080077; color: white">
+        CAPITAL CONTROL WITH OUR OWN FUND
+      </h3>
+      <p>
+        We are a direct balance sheet lender backed by a $20b asset manager. Our
+        credit review process and investment committee are internal, which means
+        you have direct access to decision makers. All underwriting,
+        disbursement, servicing, and asset management is performed by PACE
+        Equity employees.
+      </p>
+    </div>
+    <div>
+      <h3 style="background-color: #080077; color: white">
+        OUR REVIEW PROCESS
+      </h3>
+      <p>
+        We have completed a review of your project with our in-house team of
+        experts to provide you with an initial expectation of funding. This is a
+        unique offering by PACE Equity. Each jurisdiction we fund in has vastly
+        different requirements and we offer a customized solution for each
+        client. This allows us to provide a certainty of execution you can count
+        on.
+      </p>
+    </div>
+    <div>
+      <h3 style="background-color: #080077; color: white">
+        IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT
+      </h3>
+      <p>
+        IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT With PACE
+        Equity, no third-party energy engineers or consultants are required. Our
+        deeply experienced in-house engineering team performs the required
+        energy study specific to your project and state/local requirements. This
+        report determines the funding amount and amortization term. determines
+        the funding amount and amortization term.
+      </p>
+    </div>
 
     <div>
       <h3 style="background-color: #080077; color: white">

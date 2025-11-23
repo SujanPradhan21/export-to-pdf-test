@@ -263,6 +263,18 @@ export class SavePdfService {
             break;
 
           default:
+            // Check if this is a flex-based two-column layout
+            if (this.elementProcessor.isFlexTwoColumnLayout(element)) {
+              this.elementProcessor.processFlexTwoColumnLayout(
+                element,
+                pdf,
+                coverState,
+                config,
+                () => false // No page breaks on cover
+              );
+              break;
+            }
+
             // Process children for other elements
             for (const child of Array.from(element.childNodes)) {
               await processCoverNode(child);
@@ -540,6 +552,18 @@ export class SavePdfService {
             break;
 
           default:
+            // Check if this is a flex-based two-column layout
+            if (this.elementProcessor.isFlexTwoColumnLayout(element)) {
+              this.elementProcessor.processFlexTwoColumnLayout(
+                element,
+                pdf,
+                state,
+                config,
+                checkNewPage
+              );
+              break;
+            }
+
             // Check if this is a container that should be kept together
             if (this.shouldKeepContainerTogether(element)) {
               const estimatedHeight = this.estimateContainerHeight(
