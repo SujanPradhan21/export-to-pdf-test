@@ -542,11 +542,12 @@ export class PdfElementProcessorService {
       const labelElement = rowChildren[0] as HTMLElement;
       const valueElement = rowChildren[1] as HTMLElement;
 
-      // Calculate column widths (25% for label, 75% for value)
+      // Calculate column widths (25% for label, remaining for value to align with right margin)
+      const gap = 5; // 5mm gap between columns
       const labelWidth = config.maxLineWidth * 0.25;
-      const valueWidth = config.maxLineWidth * 0.75;
+      const valueWidth = config.maxLineWidth - labelWidth - gap; // Ensure right edge aligns with other content
       const labelX = config.margin;
-      const valueX = config.margin + labelWidth + 5; // 5mm gap between columns
+      const valueX = config.margin + labelWidth + gap;
 
       // Get label text
       const labelText = labelElement.textContent?.trim() || '';
