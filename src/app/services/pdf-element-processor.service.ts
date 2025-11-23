@@ -556,39 +556,27 @@ export class PdfElementProcessorService {
       // Get value content (may contain HTML like <br>)
       const valueSegments = this.textRenderer.collectTextSegments(valueElement);
 
-      // Calculate required height for this row
+      // Calculate required height for label only (we'll check page breaks incrementally for value)
       pdf.setFont(config.fontFamily, isBold ? 'bold' : 'normal');
       const labelLines = pdf.splitTextToSize(labelText, labelWidth);
       pdf.setFont(config.fontFamily, 'normal');
 
-      // Estimate value height by counting line breaks and text lines
-      let valueText = '';
-      let lineBreakCount = 0;
-      for (const seg of valueSegments) {
-        if (seg.isLineBreak) {
-          lineBreakCount++;
-        } else {
-          valueText += seg.text + ' ';
-        }
-      }
-      const valueTextLines = pdf.splitTextToSize(valueText.trim(), valueWidth);
-      const estimatedValueHeight = (valueTextLines.length + lineBreakCount) * 6;
-
-      const rowHeight = Math.max(labelLines.length * 6, estimatedValueHeight);
-
-      // Check if we need a new page
-      checkNewPage(rowHeight + gap);
+      // Check if we have space for at least the label and one line of value
+      const minRequiredHeight = labelLines.length * 6 + 6; // label height + one line of value
+      checkNewPage(minRequiredHeight);
 
       // Store starting Y position
       const startY = state.currentY;
       let maxY = startY;
+      let labelRendered = false;
 
-      // Render label
+      // Render label (only once at the start)
       pdf.setFont(config.fontFamily, isBold ? 'bold' : 'normal');
       labelLines.forEach((line: string, index: number) => {
         pdf.text(line, labelX, startY + index * 6);
         maxY = Math.max(maxY, startY + (index + 1) * 6);
       });
+      labelRendered = true;
 
       // Render value with custom rendering to handle line breaks properly
       pdf.setFont(config.fontFamily, 'normal');
@@ -597,36 +585,44 @@ export class PdfElementProcessorService {
       let isCurrentLineBold = false;
       let isCurrentLineItalic = false;
 
+      // Helper function to render a line with page break checking
+      const renderLine = (text: string, fontStyle: string) => {
+        if (!text.trim()) return;
+        
+        pdf.setFont(config.fontFamily, fontStyle);
+        const lines = pdf.splitTextToSize(text.trim(), valueWidth);
+        
+        lines.forEach((line: string) => {
+          // Check for page break before rendering each line
+          checkNewPage(6);
+          // Update currentValueY to state.currentY (which may have been reset to contentStartY if page break occurred)
+          currentValueY = state.currentY;
+          
+          pdf.text(line, valueX, currentValueY);
+          currentValueY += 6;
+          maxY = Math.max(maxY, currentValueY);
+          state.currentY = currentValueY; // Update state to track current position
+        });
+      };
+
       for (const seg of valueSegments) {
         if (seg.isLineBreak) {
           // Render current line if there's content
           if (currentLineText.trim()) {
             const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
-            pdf.setFont(config.fontFamily, fontStyle);
-            const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
-            lines.forEach((line: string) => {
-              pdf.text(line, valueX, currentValueY);
-              currentValueY += 6;
-              maxY = Math.max(maxY, currentValueY);
-            });
+            renderLine(currentLineText, fontStyle);
             currentLineText = '';
           }
-          // Add line break
-          currentValueY += 6;
-          maxY = Math.max(maxY, currentValueY);
+          // Add line break - check for page break first
           checkNewPage(6);
+          currentValueY = state.currentY;
+          maxY = Math.max(maxY, currentValueY);
         } else {
           // Check if formatting changed
           if (currentLineText && (seg.bold !== isCurrentLineBold || seg.italic !== isCurrentLineItalic)) {
             // Render current line before changing format
             const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
-            pdf.setFont(config.fontFamily, fontStyle);
-            const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
-            lines.forEach((line: string) => {
-              pdf.text(line, valueX, currentValueY);
-              currentValueY += 6;
-              maxY = Math.max(maxY, currentValueY);
-            });
+            renderLine(currentLineText, fontStyle);
             currentLineText = seg.text; // Start new line with current segment
             isCurrentLineBold = seg.bold;
             isCurrentLineItalic = seg.italic;
@@ -641,18 +637,10 @@ export class PdfElementProcessorService {
       // Render remaining text
       if (currentLineText.trim()) {
         const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
-        pdf.setFont(config.fontFamily, fontStyle);
-        const lines = pdf.splitTextToSize(currentLineText.trim(), valueWidth);
-        lines.forEach((line: string) => {
-          pdf.text(line, valueX, currentValueY);
-          currentValueY += 6;
-          maxY = Math.max(maxY, currentValueY);
-        });
+        renderLine(currentLineText, fontStyle);
       }
 
-      // Update state to the maximum Y position
-      state.currentY = maxY;
-
+      // Update state to the current Y position (state.currentY is already updated by renderLine)
       // Add gap between rows
       state.currentY += gap;
     });
