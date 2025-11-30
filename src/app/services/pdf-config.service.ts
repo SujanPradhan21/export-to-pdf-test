@@ -17,7 +17,7 @@ export class PdfConfigService {
     const footerHeight = 30;
     const maxLineWidth = pageWidth - margin * 2;
     const contentStartY = headerHeight + margin;
-    const contentMaxY = pageHeight - footerHeight - margin;
+    const contentMaxY = pageHeight - footerHeight - 2;
     const fontFamily = 'Helvetica';
 
     return {
@@ -86,4 +86,3 @@ export class PdfConfigService {
     };
   }
 }
-

@@ -296,14 +296,29 @@ export class SavePdfService {
    */
   private shouldKeepContainerTogether(element: HTMLElement): boolean {
     // Check if element has a class that indicates it should be kept together
-    const keepTogetherClasses = ['paragraph'];
-    
+    const keepTogetherClasses = ['keep-together'];
+
     if (!element.classList || element.classList.length === 0) {
       return false;
     }
 
     // Check if element has any of the specified classes
-    return keepTogetherClasses.some(className => 
+    return keepTogetherClasses.some((className) =>
+      element.classList.contains(className)
+    );
+  }
+
+  /**
+   * Check if an element should start on a new page
+   */
+  private shouldStartOnNewPage(element: HTMLElement): boolean {
+    if (!element.classList || element.classList.length === 0) {
+      return false;
+    }
+
+    // Check for page break classes
+    const pageBreakClasses = [ 'new-page'];
+    return pageBreakClasses.some((className) =>
       element.classList.contains(className)
     );
   }
@@ -528,6 +543,18 @@ export class SavePdfService {
             break;
 
           default:
+            // Check if this element should start on a new page
+            if (this.shouldStartOnNewPage(element)) {
+              // Only add a new page if we're not already at the start of a page
+              if (state.currentY > config.contentStartY) {
+                pdf.addPage();
+                state.pageNumber++;
+                addHeader(state.pageNumber);
+                addFooter(state.pageNumber);
+                state.currentY = config.contentStartY;
+              }
+            }
+
             // Check if this is a flex-based two-column layout
             if (this.elementProcessor.isFlexTwoColumnLayout(element)) {
               this.elementProcessor.processFlexTwoColumnLayout(

@@ -332,8 +332,11 @@ export class PdfElementProcessorService {
         cells.forEach((cell) => {
           const computedStyle = window.getComputedStyle(cell);
           const textAlign = computedStyle.textAlign;
+          const colSpan = cell.getAttribute('colspan');
           if (textAlign === 'right' || textAlign === 'end') {
             hAlign = 'right';
+          } else if (textAlign === 'left') {
+            hAlign = 'left';
           } else if (textAlign === 'center') {
             hAlign = 'center';
           } else if (textAlign === 'justify') {
@@ -342,6 +345,7 @@ export class PdfElementProcessorService {
           rowData.push({
             content: this.convertHtmlToTextWithLineBreaks(cell as HTMLElement),
             styles: { halign: hAlign },
+            colSpan: colSpan ? parseInt(colSpan) : 1,
           });
         });
         head.push(rowData);
@@ -361,6 +365,8 @@ export class PdfElementProcessorService {
         const textAlign = computedStyle.textAlign;
         if (textAlign === 'right' || textAlign === 'end') {
           hAlign = 'right';
+        } else if (textAlign === 'left') {
+          hAlign = 'left';
         } else if (textAlign === 'center') {
           hAlign = 'center';
         } else if (textAlign === 'justify') {
@@ -377,10 +383,17 @@ export class PdfElementProcessorService {
     });
 
     const startPageNumber = pdf.getNumberOfPages();
+    const tableTheme =
+      (element as HTMLElement).getAttribute('tableTheme') || 'grid';
+    const alternateRowFillColor =
+      (element as HTMLElement).getAttribute('alternateRowFillColor') ||
+      '#ffffff';
+    const headerFillColor =
+      (element as HTMLElement).getAttribute('headerFillColor') || '#080078';
     autoTable(pdf, {
       head: head,
       body: body,
-      theme: 'grid',
+      theme: tableTheme as 'striped' | 'grid' | 'plain' | null,
       startY: state.currentY,
       margin: {
         left: config.margin,
@@ -394,12 +407,15 @@ export class PdfElementProcessorService {
         cellPadding: 1,
       },
       headStyles: {
-        fillColor: '#080077',
+        fillColor: headerFillColor,
         textColor: '#ffffff',
         fontStyle: 'bold',
       },
+      bodyStyles: {
+        fontSize: 8,
+      },
       alternateRowStyles: {
-        // fillColor: '#e0e0e0',
+        fillColor: alternateRowFillColor,
       },
       pageBreak: 'avoid',
       didDrawPage: (data: any) => {
@@ -407,6 +423,16 @@ export class PdfElementProcessorService {
         addHeader(state.pageNumber);
         addFooter(state.pageNumber);
       },
+      // didParseCell: (data: any) => {
+      //   if (
+      //     data.section === 'body' &&
+      //     data.row.index === data.table.body.length - 1
+      //   ) {
+      //     data.cell.styles.fillColor = '#ff7569';
+      //     data.cell.styles.fontStyle = 'bold';
+      //     data.cell.styles.textColor = '#ffffff';
+      //   }
+      // },
     });
     const finalPageNumber = pdf.getNumberOfPages();
     state.currentY = (pdf as any).lastAutoTable.finalY + 15;
@@ -552,7 +578,9 @@ export class PdfElementProcessorService {
       // Get label text
       const labelText = labelElement.textContent?.trim() || '';
       const labelStyle = window.getComputedStyle(labelElement);
-      const isBold = labelStyle.fontWeight === 'bold' || parseInt(labelStyle.fontWeight) >= 700;
+      const isBold =
+        labelStyle.fontWeight === 'bold' ||
+        parseInt(labelStyle.fontWeight) >= 700;
 
       // Get value content (may contain HTML like <br>)
       const valueSegments = this.textRenderer.collectTextSegments(valueElement);
@@ -589,16 +617,16 @@ export class PdfElementProcessorService {
       // Helper function to render a line with page break checking
       const renderLine = (text: string, fontStyle: string) => {
         if (!text.trim()) return;
-        
+
         pdf.setFont(config.fontFamily, fontStyle);
         const lines = pdf.splitTextToSize(text.trim(), valueWidth);
-        
+
         lines.forEach((line: string) => {
           // Check for page break before rendering each line
           checkNewPage(6);
           // Update currentValueY to state.currentY (which may have been reset to contentStartY if page break occurred)
           currentValueY = state.currentY;
-          
+
           pdf.text(line, valueX, currentValueY);
           currentValueY += 6;
           maxY = Math.max(maxY, currentValueY);
@@ -610,7 +638,10 @@ export class PdfElementProcessorService {
         if (seg.isLineBreak) {
           // Render current line if there's content
           if (currentLineText.trim()) {
-            const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+            const fontStyle = this.getFontStyleString(
+              isCurrentLineBold,
+              isCurrentLineItalic
+            );
             renderLine(currentLineText, fontStyle);
             currentLineText = '';
           }
@@ -620,9 +651,16 @@ export class PdfElementProcessorService {
           maxY = Math.max(maxY, currentValueY);
         } else {
           // Check if formatting changed
-          if (currentLineText && (seg.bold !== isCurrentLineBold || seg.italic !== isCurrentLineItalic)) {
+          if (
+            currentLineText &&
+            (seg.bold !== isCurrentLineBold ||
+              seg.italic !== isCurrentLineItalic)
+          ) {
             // Render current line before changing format
-            const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+            const fontStyle = this.getFontStyleString(
+              isCurrentLineBold,
+              isCurrentLineItalic
+            );
             renderLine(currentLineText, fontStyle);
             currentLineText = seg.text; // Start new line with current segment
             isCurrentLineBold = seg.bold;
@@ -637,7 +675,10 @@ export class PdfElementProcessorService {
 
       // Render remaining text
       if (currentLineText.trim()) {
-        const fontStyle = this.getFontStyleString(isCurrentLineBold, isCurrentLineItalic);
+        const fontStyle = this.getFontStyleString(
+          isCurrentLineBold,
+          isCurrentLineItalic
+        );
         renderLine(currentLineText, fontStyle);
       }
 
