@@ -143,7 +143,7 @@ export class PdfElementProcessorService {
     checkNewPage: (requiredHeight: number) => boolean
   ): void {
     checkNewPage(7);
-    pdf.setFontSize(11);
+    pdf.setFontSize(10);
 
     const segments = this.textRenderer.collectTextSegments(element);
     this.textRenderer.renderFormattedText(

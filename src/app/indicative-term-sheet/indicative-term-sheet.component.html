@@ -1,0 +1,427 @@
+<button
+  (click)="saveAsPDF()"
+  style="
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 20px;
+  "
+>
+  Save as PDF
+</button>
+<div>
+  <!-- Cover Page Section -->
+  <!-- Main Content Section  -->
+  <div
+    id="pdf-content"
+    style="padding: 80px; font-family: Arial, sans-serif; line-height: 1.6"
+  >
+    <br />
+    12th October 2025
+    <p>
+      John Doe<br />
+      PACE Equity LLC<br />
+      123 Main St<br />
+      Anytown, CA 12345<br />
+    </p>
+
+    <p>Dear John Doe,</p>
+
+    <p>
+      PACE Equity is pleased to present our initial financing solution for the
+      (insert project name) project. We have been a C-PACE direct lender and
+      project developer since our company was founded over a decade ago. Our
+      strategic approach to financing led us to fund several industry firsts,
+      applying C-PACE to New Construction, Historic Tax Credits, New Market Tax
+      Credits, TIF, and Opportunity Zone projects.
+    </p>
+    <p>We offer unique benefits to our clients:</p>
+    <div class="keep-together">
+      <h3 style="background-color: #093266; color: white">
+        CAPITAL CONTROL WITH OUR OWN FUND
+      </h3>
+      <p>
+        We are a direct balance sheet lender backed by a <b>$20b</b> asset
+        manager. Our credit review process and investment committee are
+        internal, which means you have direct access to decision makers. All
+        underwriting, disbursement, servicing, and asset management is performed
+        by PACE Equity employees.
+      </p>
+    </div>
+    <div class="keep-together">
+      <h3 style="background-color: #093266; color: white">
+        OUR REVIEW PROCESS
+      </h3>
+      <p>
+        We have completed a review of your project with our in-house team of
+        experts to provide you with an initial expectation of funding. This is a
+        unique offering by PACE Equity. Each jurisdiction we fund in has vastly
+        different requirements and we offer a customized solution for each
+        client. This allows us to provide a certainty of execution you can count
+        on.
+      </p>
+    </div>
+    <div class="keep-together">
+      <h3 style="background-color: #093266; color: white">
+        IN-HOUSE ENERGY ENGINEERING TEAM & END-TO-END MANAGEMENT
+      </h3>
+      <p>
+        With PACE Equity, no third-party energy engineers or consultants are
+        required. Our deeply experienced in-house engineering team performs the
+        required energy study specific to your project and state/local
+        requirements. This report determines the <b>funding amount</b> and
+        <b>amortization term.</b>
+      </p>
+    </div>
+    <div class="keep-together">
+      <h3 style="background-color: #093266; color: white">
+        CUSTOMER EXPERIENCE
+      </h3>
+      <p>
+        Our 9.8 / 10 customer experience rating means you have a great
+        experience, every time.
+      </p>
+    </div>
+    <img src="assets/buildings-wide.png" alt="PACE Equity" />
+    <div class="new-page"></div>
+    <h3 style="background-color: #093266; color: white">FINANCING STRUCTURE</h3>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Direct Costs:</div>
+        <div style="flex: 1">
+          $ 10,000,000 the amount disbursed to fund the project.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Total Amount Financed:
+        </div>
+        <div style="flex: 1">
+          Includes the Direct Costs, plus all fees, closing expenses,
+          capitalized interest as defined herein.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Financing Rate CIRRUS:
+        </div>
+        <div style="flex: 1">
+          The greater of 2 bps + 10-year US Treasury rate or 0.9%. Requires
+          achieving a specific design specification.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Financing Rate Standard:
+        </div>
+        <div style="flex: 1">
+          The greater of 5 bps + 10-year US Treasury rate or 2.3%
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Term:</div>
+        <div style="flex: 1">
+          10 years is the target amortization period, subject to the effective
+          useful life of the eligible improvements.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Capitalized Interest:
+        </div>
+        <div style="flex: 1">
+          Interest will accrue from 10/12/2026, the estimated Closing Date,
+          until 12/12/2027, the date at which amortization begins prior to the
+          first payment. Capitalized Interest is included in the Total Amount
+          Financed to be amortized over the term.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Repayment Terms:</div>
+        <div style="flex: 1">
+          Paid as a special assessment on the property over the duration of the
+          self-amortizing repayment period. The first assessment will be due
+          beginning in 2027.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Lender Origination Fee:
+        </div>
+        <div style="flex: 1">
+          $20,000 of $10,000,000 is included in the Total Amount Financed.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Legal [, Advisory] & Closing Expenses:
+        </div>
+        <div style="flex: 1">
+          Legal & Closing Expense: $20,000 is transaction Legal costs that are
+          based on a fixed amount per Total Amount Financed and payable to PACE
+          Equity.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">
+          Local PACE Program Costs:
+        </div>
+        <div style="flex: 1">
+          A third party required special improvement district fee for
+          administering approvals of funding. The CIRRUS stipulates program
+          administration costs calculated as follows:<br />$50,000<br />40,000
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Project Development:</div>
+        <div style="flex: 1">
+          $100,000 is the total cost of the End-to-End Execution services which
+          includes PACE Equity in-house engineering, energy modeling, and
+          managing state and local government regulation compliance. The cost of
+          this work is included in the Total Amount Financed.<br />The
+          engineering report qualifies you for funding and dictates the
+          amortization term of our financing.
+        </div>
+      </div>
+      <div style="display: flex">
+        <div style="flex: 0 0 25%; font-weight: bold">Prepayment:</div>
+        <div style="flex: 1">
+          Years 1-3 10%, 4-5 10%.<br />To accommodate the borrower's anticipated
+          exit strategy, we offer several prepay options. Selecting any of these
+          will impact the spread.
+        </div>
+      </div>
+    </div>
+
+    <table style="width: 100%" headerFillColor="#333f4f" tableTheme="plain">
+      <thead>
+        <tr>
+          <th colspan="4">FUNDING SUMMARY</th>
+        </tr>
+      </thead>
+      <tbody tableTheme="plain">
+        <tr>
+          <td style="text-align: left; font-weight: bold">
+            Direct Constuction Cost
+          </td>
+          <td style="text-align: right">$10,000,000</td>
+          <td style="text-align: left">Pricing Scenario</td>
+          <td style="text-align: right">Standard/CIRRUS LOW Carbon</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">PACE Equity Prepayment</td>
+          <td style="text-align: right">years 1-3 10%, 4-5 10%</td>
+          <td style="text-align: left">Amortization Term</td>
+          <td style="text-align: right">30 years</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Annual Tax Assessment</td>
+          <td style="text-align: right">$4,720,981</td>
+          <td style="text-align: left">First Payment Date</td>
+          <td style="text-align: right">December 10, 2027</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Interest Rate</td>
+          <td style="text-align: right">Blended</td>
+          <!-- <td style="text-align: left">Amortization Term</td>
+          <td style="text-align: right">30 years</td> -->
+        </tr>
+      </tbody>
+    </table>
+    <table
+      style="width: 100%"
+      tableTheme="striped"
+      alternateRowFillColor="#d9e1f2"
+    >
+      <thead>
+        <tr>
+          <th style="text-align: center" colspan="2">Use of Fund</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align: left">
+            Direct Construction Costs to be deposited in disbursing account
+          </td>
+          <td style="text-align: right">$10,000,000</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Project Development Cost</td>
+          <td style="text-align: right">$100,000</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Legal[,Advising] & Closing Expenses</td>
+          <td style="text-align: right">$88,000</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Lender Origination Fee</td>
+          <td style="text-align: right">$171,522</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">CSCDA Open PACE Fee</td>
+          <td style="text-align: right">$134,866</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Capitalized Interest</td>
+          <td style="text-align: right">$962,200</td>
+        </tr>
+        <tr class="result" tableFooter="#218325">
+          <td style="text-align: left">Total Amount Financed</td>
+          <td style="text-align: right">$11,434,788</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="keep-together">
+      <h3 style="background-color: #093266; color: white">
+        KEY CONSIDERATIONS FOR FUNDING
+      </h3>
+      <p>
+        PACE Equity reviews several key due diligence documents to propose
+        funding. At this time, we have not received $50,000, which could impact
+        your funding amount. Based on our initial review, the limitation on our
+        funding is $4,720,981. We welcome feedback on this limitation; please
+        advise if our assumptions should be adjusted.
+      </p>
+    </div>
+    <table style="width: 100%" tableTheme="grid">
+      <thead>
+        <tr>
+          <th colspan="3">TARGET CAPITAL STACK</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align: left">Funding Type</td>
+          <td style="text-align: right">Amount</td>
+          <td style="text-align: right">%</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Mortgage Debt</td>
+          <td style="text-align: right">$56,250,000</td>
+          <td style="text-align: right">34.84%</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">PACE Equity</td>
+          <td style="text-align: right">$962,200</td>
+          <td style="text-align: right">6.30%</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Investor Equity</td>
+          <td style="text-align: right">$4,720,981</td>
+          <td style="text-align: right">30.27%</td>
+        </tr>
+        <tr>
+          <td style="text-align: left">Other Equity (Mezz)</td>
+          <td style="text-align: right">$1,225,000</td>
+          <td style="text-align: right">7.98%</td>
+        </tr>
+        <tr class="result">
+          <td style="text-align: left">Total</td>
+          <td style="text-align: right">$162,075,000</td>
+          <td style="text-align: right">100.00%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="new-page"></div>
+    <h3 style="background-color: #093266; color: white">
+      KEY UNDERWRITING REQUIREMENTS
+    </h3>
+    <p>
+      <b>Appraisal:</b> Total Amount Financed by PACE Equity will not exceed
+      $11,434,788, as supported by an appraisal that meets PACE Equity
+      requirements.
+    </p>
+    <p>
+      <b>Financial Analysis:</b> Property financials must demonstrate
+      satisfactory Debt Service Coverage Ratio of 12.00x or greater, based on
+      as-stabilized NOI, per appraisal.
+    </p>
+    <p>
+      <b>Development and Major Renovation Projects:</b> For projects which are
+      major building renovations, gut-rehab and ground up new construction:
+    </p>
+    <ul>
+      <li>
+        Equity Requirement: A minimum of 10% cash equity. Cash equity may
+        include land contribution, cash contributed, pre-development expenses
+        incurred and other equity sources.
+      </li>
+      <li>
+        Prior to the first PACE Equity disbursement, confirmation all proceeds
+        to complete the project are to be funded in escrow, except for the
+        construction loan. The construction loan shall be closed and available
+        for disbursement. There shall be a general contractor and GMP contract
+        for the entire project, which shall be reviewed during underwriting.
+      </li>
+      <li>
+        Capitalized interest shall be funded through the estimated construction
+        period.
+      </li>
+      <li>
+        A construction completion guarantee by the sponsor or equity investor(s)
+        is required. There shall be satisfactory liquid assets to complete the
+        project in PACE Equity's sole discretion.
+      </li>
+    </ul>
+    <p>
+      <b>Energy Savings Analysis:</b> PACE Equity's in house Engineering and
+      Building Optimization Team will prepare an Energy Analysis Report,
+      describing improvements to be financed, costs and projected energy savings
+      calculations, and useful life of the improvements to be funded. We perform
+      the energy audit and, based on our analysis, can provide design and cost
+      guidance to help you meet requirements if your current design falls short.
+    </p>
+    <p>
+      <b>PACE Program Approval:</b> Project must be approved by the local PACE
+      Program administrator and meet all eligibility requirements. Programs have
+      specific requirements for a project to be approved.
+    </p>
+    <ul>
+      <li>English Language</li>
+    </ul>
+    <p>
+      <b>Lender Consent:</b> Any lender who holds or will hold a mortgage on the
+      property has to provide an approval of PACE Equity's financing via a
+      document called a Lender's Consent. Lenders who have not worked with PACE
+      Equity in the past may have questions and concerns about our structure. We
+      will educate any lender about how we work as this is key to obtaining
+      consent. This will include the proper sizing and structuring of our
+      funding across the capital stack, intercreditor concerns and underwriting
+      of our funding.
+    </p>
+    <p>
+      <b>Property Owner:</b> Is in good standing. The building/property must be
+      current on all property taxes and mortgage payments. A current title
+      report must reveal that title is not subject to power of attorney,
+      easements or subordination agreements restricting authority of the
+      property owner(s) to agree to the assessment.
+    </p>
+    <p>
+      <b>Additional Requirements:</b> This list of underwriting requirements is
+      not exhaustive; additional requirements will apply.
+    </p>
+    <div class="new-page"></div>
+    <h3 style="background-color: #093266; color: white">NEXT PAGE</h3>
+    <p>
+      These proposed terms represent the main aspects to our funding. We'd like
+      feedback and are happy to provide a new proposal based on your inputs to
+      ensure we can successfully work together. <br />
+      When we are aligned on the terms, we will complete a thorough review with
+      additional team members to provide a Financing Commitment and Project
+      Development Agreement. The Financing Commitment document is our binding
+      engagement, and the initial deposit would be due with the execution of
+      that document. At that point, we engage our transaction management,
+      underwriting, and engineering teams to complete confirmatory due diligence
+      and close funding.<br />
+      Please note that the terms in this term sheet expire 14 days after date of
+      issuance.
+      <br />
+      We look forward to working with you.<br />
+      Regards,<br />
+      John Doe<br />
+      President<br />
+      john.doe@paceequity.com
+    </p>
+    <!-- ================== -->
+  </div>
+</div>
