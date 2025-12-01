@@ -317,7 +317,7 @@ export class SavePdfService {
     }
 
     // Check for page break classes
-    const pageBreakClasses = [ 'new-page'];
+    const pageBreakClasses = ['new-page'];
     return pageBreakClasses.some((className) =>
       element.classList.contains(className)
     );

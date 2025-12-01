@@ -14,7 +14,11 @@ export class PdfTextRendererService {
   /**
    * Collect text segments from a node with formatting information
    */
-  collectTextSegments(node: Node, isBold: boolean = false, isItalic: boolean = false): TextSegment[] {
+  collectTextSegments(
+    node: Node,
+    isBold: boolean = false,
+    isItalic: boolean = false
+  ): TextSegment[] {
     const segments: TextSegment[] = [];
 
     if (node.nodeType === Node.TEXT_NODE) {
@@ -25,18 +29,25 @@ export class PdfTextRendererService {
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement;
       const tag = el.tagName.toLowerCase();
-      
+
       // Handle line breaks
       if (tag === 'br') {
-        segments.push({ text: '', bold: isBold, italic: isItalic, isLineBreak: true });
+        segments.push({
+          text: '',
+          bold: isBold,
+          italic: isItalic,
+          isLineBreak: true,
+        });
         return segments;
       }
-      
+
       const childIsBold = tag === 'b' || tag === 'strong' || isBold;
       const childIsItalic = tag === 'i' || tag === 'em' || isItalic;
 
       for (const child of Array.from(el.childNodes)) {
-        segments.push(...this.collectTextSegments(child, childIsBold, childIsItalic));
+        segments.push(
+          ...this.collectTextSegments(child, childIsBold, childIsItalic)
+        );
       }
     }
 
@@ -77,7 +88,12 @@ export class PdfTextRendererService {
   ): void {
     let context = this.calculateTextContext(state, config);
     let currentX = context.textStartX;
-    let lineSegments: Array<{ text: string; bold: boolean; italic: boolean; x: number }> = [];
+    let lineSegments: Array<{
+      text: string;
+      bold: boolean;
+      italic: boolean;
+      x: number;
+    }> = [];
 
     for (const segment of segments) {
       // Handle line breaks
@@ -87,16 +103,13 @@ export class PdfTextRendererService {
           this.renderLineSegments(pdf, lineSegments, state.currentY, config);
           lineSegments = [];
         }
-        
+
         // Move to next line
         state.currentY += 6;
         checkNewPage(7);
 
         // Recalculate position for new line
-        if (
-          state.floatingImage &&
-          state.currentY >= state.floatingImage.endY
-        ) {
+        if (state.floatingImage && state.currentY >= state.floatingImage.endY) {
           state.floatingImage = null;
         }
 
@@ -173,7 +186,12 @@ export class PdfTextRendererService {
    */
   private renderLineSegments(
     pdf: jsPDF,
-    segments: Array<{ text: string; bold: boolean; italic: boolean; x: number }>,
+    segments: Array<{
+      text: string;
+      bold: boolean;
+      italic: boolean;
+      x: number;
+    }>,
     y: number,
     config: PdfConfig
   ): void {

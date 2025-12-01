@@ -357,6 +357,8 @@ export class PdfElementProcessorService {
     const rows = tbody
       ? tbody.querySelectorAll('tr')
       : tableElement.querySelectorAll('tr');
+    // Store original row elements to check for classes later
+    const originalRows: HTMLElement[] = [];
     rows.forEach((row) => {
       const cells = row.querySelectorAll('td');
       const rowData: any[] = [];
@@ -379,6 +381,7 @@ export class PdfElementProcessorService {
       });
       if (rowData.length > 0) {
         body.push(rowData);
+        originalRows.push(row as HTMLElement);
       }
     });
 
@@ -423,16 +426,26 @@ export class PdfElementProcessorService {
         addHeader(state.pageNumber);
         addFooter(state.pageNumber);
       },
-      // didParseCell: (data: any) => {
-      //   if (
-      //     data.section === 'body' &&
-      //     data.row.index === data.table.body.length - 1
-      //   ) {
-      //     data.cell.styles.fillColor = '#ff7569';
-      //     data.cell.styles.fontStyle = 'bold';
-      //     data.cell.styles.textColor = '#ffffff';
-      //   }
-      // },
+      didParseCell: (data: any) => {
+        // Check if this is the last row in the body section
+        if (
+          data.section === 'body' &&
+          data.row.index === data.table.body.length - 1
+        ) {
+          // Get the original HTML row element
+          const rowIndex = data.row.index;
+          if (rowIndex < originalRows.length) {
+            const originalRow = originalRows[rowIndex];
+            // Check if the row has the "result" class
+            if (originalRow && originalRow.classList.contains('result')) {
+              // Apply custom styling for result row
+              // data.cell.styles.fillColor = '#ff7569';
+              data.cell.styles.fontStyle = 'bold';
+              // data.cell.styles.textColor = '#ffffff';
+            }
+          }
+        }
+      },
     });
     const finalPageNumber = pdf.getNumberOfPages();
     state.currentY = (pdf as any).lastAutoTable.finalY + 15;
