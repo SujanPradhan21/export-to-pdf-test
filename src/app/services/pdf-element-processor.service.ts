@@ -333,14 +333,22 @@ export class PdfElementProcessorService {
           const computedStyle = window.getComputedStyle(cell);
           const textAlign = computedStyle.textAlign;
           const colSpan = cell.getAttribute('colspan');
-          if (textAlign === 'right' || textAlign === 'end') {
-            hAlign = 'right';
-          } else if (textAlign === 'left') {
-            hAlign = 'left';
-          } else if (textAlign === 'center') {
-            hAlign = 'center';
-          } else if (textAlign === 'justify') {
-            hAlign = 'justify';
+          switch (textAlign) {
+            case 'right':
+              hAlign = 'right';
+              break;
+            case 'left':
+              hAlign = 'left';
+              break;
+            case 'center':
+              hAlign = 'center';
+              break;
+            case 'justify':
+              hAlign = 'justify';
+              break;
+            default:
+              hAlign = 'left';
+              break;
           }
           rowData.push({
             content: this.convertHtmlToTextWithLineBreaks(cell as HTMLElement),
